@@ -38,3 +38,18 @@
 ### Лабораторная работа №4
 
 Сервер с `REST API` на основе `Spark`/`Retroft` для группы клиентов
+
+## Гайд по импорту (IntelliJ IDEA)
+
+1. Склонировать в любую папку
+```shell
+git clone git@github.com:ArMetka/NSTU-ClientServer-6sem.git
+```
+
+2. Открыть в ItelliJ IDEA как проект
+
+3. Нажать кнопку `Load` в уведомлении справа снизу
+
+4. Если нажать не получилось, то зайти в `Project Structure` -> `Project Settings` -> `Modules`
+
+5. Добавить каждую лабу: `+` -> `Import Module` -> `Import Module from external model` -> `Maven`
