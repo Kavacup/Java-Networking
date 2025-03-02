@@ -4,14 +4,40 @@ import javax.swing.*;
 import java.awt.*;
 
 public class MessageSenderField extends JPanel {
-    public MessageSenderField() {
+    private final ClientGUIRightPanel parent;
+    private final JTextField textField;
+    private final JButton sendButton;
+
+    public MessageSenderField(ClientGUIRightPanel parent) {
+        this.parent = parent;
         setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
-        JTextField textField = new JTextField(100);
+        textField = new JTextField(100);
         textField.setMinimumSize(new Dimension(300, 30));
         textField.setPreferredSize(new Dimension(300, 30));
         add(textField);
 
-        JButton sendButton = new JButton("Send");
+        sendButton = new JButton("Send");
+        addSendListener();
         add(sendButton);
+    }
+    private void addSendListener() {
+        sendButton.addActionListener(e -> {
+            String message = getMessage();
+            clearMessage();
+            ClientApp clientApp = parent.getParentApp();
+            String user = clientApp.getUsername();
+            String topic = clientApp.getSelectedTopic();
+            clientApp.sendMessage(message, user, topic);
+        });
+    }
+
+    public String getMessage() {
+        return textField.getText();
+    }
+    public void clearMessage() {
+        textField.setText(null);
+    }
+    public JButton getSendButton() {
+        return sendButton;
     }
 }

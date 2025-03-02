@@ -4,9 +4,11 @@ import javax.swing.*;
 import java.awt.*;
 
 public class ClientGUILeftPanel extends JPanel {
-    private JPanel parentFrame;
+    private final ClientApp parentFrame;
+    private final TopicsScrollPanel topicsScrollPanel;
+    private final UserNamePicker userNamePicker;
 
-    public ClientGUILeftPanel(JPanel parentFrame) {
+    public ClientGUILeftPanel(ClientApp parentFrame) {
         this.parentFrame = parentFrame;
         BorderLayout borderLayout = new BorderLayout();
         setLayout(borderLayout);
@@ -14,14 +16,19 @@ public class ClientGUILeftPanel extends JPanel {
         JLabel label = new JLabel("Topics", JLabel.CENTER);
         add(label, BorderLayout.NORTH);
 
-        TopicsScrollPanel topicsScrollPanel = new TopicsScrollPanel();
+        topicsScrollPanel = new TopicsScrollPanel(this);
         add(topicsScrollPanel, BorderLayout.CENTER);
 
-        UserNamePicker userNamePicker = new UserNamePicker();
+        userNamePicker = new UserNamePicker(this);
         add(userNamePicker, BorderLayout.SOUTH);
     }
-
-    public JPanel getParentFrame() {
+    public ClientApp getParentFrame() {
         return parentFrame;
+    }
+    public TopicsScrollPanel getTopicsScrollPanel() {
+        return topicsScrollPanel;
+    }
+    public UserNamePicker getUserNamePicker() {
+        return userNamePicker;
     }
 }

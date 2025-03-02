@@ -1,12 +1,17 @@
 package ru.nstu.clientsrv.lab2.GUI;
 
-import javax.swing.*;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JLabel;
 import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.awt.event.ItemEvent;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.Dimension;
 
 public class TopicRadioButton extends JPanel {
-    private JRadioButton jRadioButton;
+    private final JRadioButton jRadioButton;
+    private final JLabel topicLabel;
 
     public TopicRadioButton(String topic) {
         setLayout(new GridBagLayout());
@@ -19,18 +24,19 @@ public class TopicRadioButton extends JPanel {
 
         gridBagConstraints.gridx = 0;
         gridBagConstraints.weightx = 1.0;
-        JLabel topicLabel = new JLabel(topic);
+        topicLabel = new JLabel(topic);
         add(topicLabel, gridBagConstraints);
 
         gridBagConstraints.gridx = 1;
         gridBagConstraints.weightx = 0;
         jRadioButton = new JRadioButton();
-        jRadioButton.addItemListener(e -> System.out.println("Topic " + topic + " is " +
-                (e.getStateChange() == ItemEvent.SELECTED ? "checked" : "unchecked")));
         add(jRadioButton, gridBagConstraints);
     }
 
     public JRadioButton getJRadioButton() {
         return jRadioButton;
+    }
+    public String getTopic() {
+        return topicLabel.getText();
     }
 }

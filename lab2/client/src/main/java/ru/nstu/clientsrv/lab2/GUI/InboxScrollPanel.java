@@ -5,15 +5,20 @@ import java.awt.*;
 import java.util.Date;
 
 public class InboxScrollPanel extends JPanel {
-    public InboxScrollPanel() {
+    private final ClientGUIRightPanel parent;
+    private final JPanel inboxPanel;
+    private final JScrollPane jScrollPane;
+
+    public InboxScrollPanel(ClientGUIRightPanel parent) {
+        this.parent = parent;
         setLayout(new BorderLayout());
         setMinimumSize(new Dimension(300, 400));
         setPreferredSize(new Dimension(300, 500));
 
-        JPanel inboxPanel = new JPanel();
+        inboxPanel = new JPanel();
         inboxPanel.setLayout(new BoxLayout(inboxPanel, BoxLayout.Y_AXIS));
 
-        JScrollPane jScrollPane = new JScrollPane(inboxPanel);
+        jScrollPane = new JScrollPane(inboxPanel);
         jScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         jScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
@@ -28,5 +33,11 @@ public class InboxScrollPanel extends JPanel {
         }
 
         add(jScrollPane, BorderLayout.CENTER);
+    }
+    public JPanel getInboxPanel() {
+        return inboxPanel;
+    }
+    public JScrollPane getJScrollPane() {
+        return jScrollPane;
     }
 }

@@ -1,26 +1,70 @@
 package ru.nstu.clientsrv.lab2.GUI;
 
-import javax.swing.*;
+import javax.swing.JPanel;
+import javax.swing.BoxLayout;
+import javax.swing.JFrame;
+import java.awt.Dimension;
+import java.util.Collection;
+import java.util.Date;
+import java.util.Vector;
 
 public class ClientApp extends JFrame {
+    private final ClientGUILeftPanel clientGUILeftPanel;
+    private final ClientGUIRightPanel clientGUIRightPanel;
 
     public ClientApp() {
         super("Client");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.X_AXIS));
-
-        ClientGUILeftPanel clientGUILeftPanel = new ClientGUILeftPanel(mainPanel);
+        clientGUILeftPanel = new ClientGUILeftPanel(this);
         mainPanel.add(clientGUILeftPanel);
-
-        ClientGUIRightPanel clientGUIRightPanel = new ClientGUIRightPanel(mainPanel);
+        clientGUIRightPanel = new ClientGUIRightPanel(this);
         mainPanel.add(clientGUIRightPanel);
-
         add(mainPanel);
-
-        setPreferredSize(new java.awt.Dimension(800, 600));
+        setPreferredSize(new Dimension(800, 600));
         pack();
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        // REMOVE BELOW LATER
+        Vector<String> topics = new Vector<>();
+        for (int i = 1; i <= 8; i++) topics.add("Topic " + i);
+        showTopics(topics);
+    }
+    public void showMessages(Collection<TopicMessage> messages) { // received from server?
+        JPanel inboxPanel = clientGUIRightPanel.getInboxScrollPanel().getInboxPanel();
+        inboxPanel.removeAll();
+        for (TopicMessage message : messages) {
+            inboxPanel.add(message);
+        }
+    }
+    public void showTopics(Collection<String> topics) { // received from server once?
+        TopicsScrollPanel topicsScrollPanel = clientGUILeftPanel.getTopicsScrollPanel();
+        topicsScrollPanel.getTopicsPanel().removeAll();
+        for (String topic : topics) {
+            TopicRadioButton topicRadioButton = new TopicRadioButton(topic);
+            clientGUILeftPanel.getTopicsScrollPanel().addTopic(topicRadioButton);
+        }
+    }
+    public void sendMessage(String message, String user, String topic) { // send to socket here
+        Date date = new Date();
+        System.out.println("Send at " + date + " by " + user + " to " + topic + ": " + message);
+    }
+    public String getUsername() {
+        String username = getClientGUILeftPanel().getUserNamePicker().getUsername();
+        if (username.isEmpty()) username = "Anonymous";
+        return username;
+    }
+    public String getSelectedTopic() {
+        String topic = getClientGUILeftPanel().getTopicsScrollPanel().getSelectedTopic();
+        if (topic == null) topic = "General";
+        return topic;
     }
 
+    public ClientGUILeftPanel getClientGUILeftPanel() {
+        return clientGUILeftPanel;
+    }
+    public ClientGUIRightPanel getClientGUIRightPanel() {
+        return clientGUIRightPanel;
+    }
 }

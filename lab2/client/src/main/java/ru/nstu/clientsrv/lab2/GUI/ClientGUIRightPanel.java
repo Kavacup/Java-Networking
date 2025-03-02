@@ -4,24 +4,30 @@ import javax.swing.*;
 import java.awt.*;
 
 public class ClientGUIRightPanel extends JPanel {
-    private JPanel parentFrame;
+    private final ClientApp parentApp;
+    private final InboxScrollPanel inboxScrollPanel;
+    private final MessageSenderField messageSenderField;
 
-    public ClientGUIRightPanel(JPanel parentFrame) {
-        this.parentFrame = parentFrame;
+    public ClientGUIRightPanel(ClientApp parentFrame) {
+        this.parentApp = parentFrame;
         BorderLayout borderLayout = new BorderLayout();
         setLayout(borderLayout);
 
         JLabel label = new JLabel("Inbox", JLabel.CENTER);
         add(label, BorderLayout.NORTH);
-
-        InboxScrollPanel inboxScrollPanel = new InboxScrollPanel();
+        inboxScrollPanel = new InboxScrollPanel(this);
         add(inboxScrollPanel, BorderLayout.CENTER);
-
-        MessageSenderField messageSenderField = new MessageSenderField();
+        messageSenderField = new MessageSenderField(this);
         add(messageSenderField, BorderLayout.SOUTH);
     }
 
-    public JPanel getParentFrame() {
-        return parentFrame;
+    public ClientApp getParentApp() {
+        return parentApp;
+    }
+    public InboxScrollPanel getInboxScrollPanel() {
+        return inboxScrollPanel;
+    }
+    public MessageSenderField getMessageSenderField() {
+        return messageSenderField;
     }
 }

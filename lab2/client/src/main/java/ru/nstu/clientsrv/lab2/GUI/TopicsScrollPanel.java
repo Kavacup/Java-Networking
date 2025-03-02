@@ -2,12 +2,20 @@ package ru.nstu.clientsrv.lab2.GUI;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.Enumeration;
+import java.util.Vector;
 
 public class TopicsScrollPanel extends JPanel {
-    public TopicsScrollPanel() {
+    private final ClientGUILeftPanel parent;
+    private final JPanel topicsPanel;
+    private final ButtonGroup buttonGroup;
+    private final Vector<TopicRadioButton> topicRadioButtons;
+
+    public TopicsScrollPanel(ClientGUILeftPanel parent) {
+        this.parent = parent;
         setLayout(new BorderLayout());
 
-        JPanel topicsPanel = new JPanel();
+        topicsPanel = new JPanel();
         topicsPanel.setLayout(new BoxLayout(topicsPanel, BoxLayout.Y_AXIS));
 
         JScrollPane jScrollPane = new JScrollPane(topicsPanel);
@@ -15,13 +23,32 @@ public class TopicsScrollPanel extends JPanel {
         jScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
         topicsPanel.setLayout(new BoxLayout(topicsPanel, BoxLayout.Y_AXIS));
-        ButtonGroup buttonGroup = new ButtonGroup();
-        for (int i = 1; i <= 8; i++) {
-            TopicRadioButton topicRadioButton = new TopicRadioButton("Topic " + i);
-            topicsPanel.add(topicRadioButton);
-            buttonGroup.add(topicRadioButton.getJRadioButton());
-        }
+        buttonGroup = new ButtonGroup();
 
         add(jScrollPane, BorderLayout.CENTER);
+        topicRadioButtons = new Vector<>();
+    }
+    public String getSelectedTopic() {
+        String selectedTopic = null;
+        int index = 0;
+        for (Enumeration<AbstractButton> buttons = buttonGroup.getElements(); selectedTopic == null && buttons.hasMoreElements(); index++) {
+            AbstractButton button = buttons.nextElement();
+            if (button.isSelected()) selectedTopic = topicRadioButtons.elementAt(index).getTopic();
+        }
+        return selectedTopic;
+    }
+    public void addTopic(TopicRadioButton topicRadioButton) {
+        topicsPanel.add(topicRadioButton);
+        buttonGroup.add(topicRadioButton.getJRadioButton());
+        topicRadioButtons.add(topicRadioButton);
+    }
+    public ButtonGroup getButtonGroup() {
+        return buttonGroup;
+    }
+    public ClientGUILeftPanel getParent() {
+        return parent;
+    }
+    public JPanel getTopicsPanel() {
+        return topicsPanel;
     }
 }
