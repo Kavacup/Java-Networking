@@ -3,7 +3,7 @@ package ru.nstu.clientsrv.lab2.GUI;
 import javax.swing.JPanel;
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
-import java.awt.Dimension;
+import java.awt.*;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Vector;
@@ -30,13 +30,19 @@ public class ClientApp extends JFrame {
         Vector<String> topics = new Vector<>();
         for (int i = 1; i <= 8; i++) topics.add("Topic " + i);
         showTopics(topics);
+
+        Vector<TopicMessage> messages = new Vector<>();
+        for (int i = 1; i <= 8; i++) {
+            TopicMessage message = new TopicMessage(new Date(), "Topic " + i, "User " + i,
+                    "Message " + i);
+            messages.add(message);
+        }
+        showMessages(messages);
     }
     public void showMessages(Collection<TopicMessage> messages) { // received from server?
         JPanel inboxPanel = clientGUIRightPanel.getInboxScrollPanel().getInboxPanel();
         inboxPanel.removeAll();
-        for (TopicMessage message : messages) {
-            inboxPanel.add(message);
-        }
+        for (TopicMessage message : messages) inboxPanel.add(message);
     }
     public void showTopics(Collection<String> topics) { // received from server once?
         TopicsScrollPanel topicsScrollPanel = clientGUILeftPanel.getTopicsScrollPanel();

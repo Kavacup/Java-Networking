@@ -22,16 +22,6 @@ public class InboxScrollPanel extends JPanel {
         jScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         jScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
-        for (int i = 1; i <= 8; i++) {
-            TopicMessage message = new TopicMessage(new Date(), "Topic " + i, "User " + i,
-                    "ihpoihpguhasd;ljkgbnakl;jsdgbnlkasdhnglkasdhnglkjasdkjg Message " + i);
-            message.setPreferredSize(new Dimension(0, 80));
-            message.setMinimumSize(new Dimension(0, 80));
-            message.setMaximumSize(new Dimension(Integer.MAX_VALUE, message.getPreferredSize().height));
-            message.setAlignmentX(Component.LEFT_ALIGNMENT);
-            inboxPanel.add(message);
-        }
-
         add(jScrollPane, BorderLayout.CENTER);
     }
     public JPanel getInboxPanel() {
