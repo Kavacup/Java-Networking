@@ -1,7 +1,12 @@
 package ru.nstu.clientsrv.lab2.GUI;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Component;
+import java.awt.Dimension;
+
+import javax.swing.BoxLayout;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
 
 public class UserNamePicker extends JPanel {
     private final ClientGUILeftPanel parent;

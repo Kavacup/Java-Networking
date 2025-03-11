@@ -1,7 +1,9 @@
 package ru.nstu.clientsrv.lab2.GUI;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 
 public class ClientGUIRightPanel extends JPanel {
     private final ClientApp parentApp;

@@ -1,7 +1,11 @@
 package ru.nstu.clientsrv.lab2.GUI;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Dimension;
+
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
 
 public class MessageSenderField extends JPanel {
     private final ClientGUIRightPanel parent;

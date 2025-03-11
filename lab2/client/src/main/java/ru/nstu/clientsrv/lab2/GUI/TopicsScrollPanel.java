@@ -1,9 +1,14 @@
 package ru.nstu.clientsrv.lab2.GUI;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
 import java.util.Enumeration;
 import java.util.Vector;
+
+import javax.swing.AbstractButton;
+import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 
 public class TopicsScrollPanel extends JPanel {
     private final ClientGUILeftPanel parent;

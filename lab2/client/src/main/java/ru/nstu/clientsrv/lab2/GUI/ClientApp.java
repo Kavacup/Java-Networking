@@ -1,12 +1,13 @@
 package ru.nstu.clientsrv.lab2.GUI;
 
-import javax.swing.JPanel;
-import javax.swing.BoxLayout;
-import javax.swing.JFrame;
-import java.awt.*;
+import java.awt.Dimension;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Vector;
+
+import javax.swing.BoxLayout;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
 
 public class ClientApp extends JFrame {
     private final ClientGUILeftPanel clientGUILeftPanel;

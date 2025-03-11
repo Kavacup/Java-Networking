@@ -1,9 +1,11 @@
 package ru.nstu.clientsrv.lab2.GUI;
 
-import javax.swing.*;
-import java.awt.*;
-import java.util.Date;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
 
+import javax.swing.BoxLayout;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 public class InboxScrollPanel extends JPanel {
     private final ClientGUIRightPanel parent;
     private final JPanel inboxPanel;

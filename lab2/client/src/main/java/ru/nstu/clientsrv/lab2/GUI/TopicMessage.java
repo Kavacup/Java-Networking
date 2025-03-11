@@ -1,8 +1,14 @@
 package ru.nstu.clientsrv.lab2.GUI;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.util.Date;
+
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 
 public class TopicMessage extends JPanel {
     public TopicMessage(Date date, String topicName, String sender, String message) {
