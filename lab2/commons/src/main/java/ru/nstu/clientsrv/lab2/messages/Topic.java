@@ -46,7 +46,14 @@ public class Topic implements Serializable {
     }
 
     public String toString() {
-        return level1 + "." + level2 + "." + level3;
+        String topicString = new String();
+        if (level >= 1)
+            topicString += level1;
+        if (level >= 2)
+            topicString += "." + level2;
+        if (level == 3)
+            topicString += "." + level3;
+        return topicString;
     }
 
     @Override
