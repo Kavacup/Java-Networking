@@ -8,19 +8,22 @@ import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
 import ru.nstu.clientsrv.lab2.messages.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.Message;
 
-public class ServerTopicMessage implements Message {
-    private final ClientMessage clientMessage;
+public class ServerTopicMessage implements Message { // инициатор - сервер
+    private final ClientMessage clientMessage; // новое сообщение от сервера, мб лучше слать коллекции, но пока так
 
     public ServerTopicMessage(ClientMessage clientMessage) {
         this.clientMessage = clientMessage;
     }
 
+    @Override
     public void clientAction(ClientSideHandler clientSideHandler) throws IOException {
         ClientApp clientApp = clientSideHandler.getParent();
-        clientApp.receiveMessage(clientMessage);
+        clientApp.receiveMessage(clientMessage); // принимает одно сообщение, см. в глубь для изменения на коллекции
     }
 
-    public void serverAction(ServerSideHandler serverSideHandler) throws IOException {
+    @Override
+    public void serverAction(ServerSideHandler serverSideHandler) throws IOException { // сервер сделает свои вещи и
+                                                                                       // отправит этот объект клиенту
 
     }
 }

@@ -9,12 +9,14 @@ import ru.nstu.clientsrv.lab2.messages.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.Message;
 
 public class ClientTopicMessage implements Message {
-    private final ClientMessage clientMessage;
+    private final ClientMessage clientMessage; // класс сообщения в мессенджере, формируется по нажатию кнопки в
+                                               // MessageSenderField
 
     public ClientTopicMessage(ClientMessage clientMessage) {
         this.clientMessage = clientMessage;
     }
 
+    @Override
     public void clientAction(ClientSideHandler clientSideHandler) throws IOException {
         boolean isConnected = clientSideHandler.tryToConnect();
         if (isConnected) {
@@ -24,7 +26,9 @@ public class ClientTopicMessage implements Message {
         }
     }
 
-    public void serverAction(ServerSideHandler serverSideHandler) throws IOException {
+    @Override
+    public void serverAction(ServerSideHandler serverSideHandler) throws IOException { // сервер принимает сообщение и
+                                                                                       // как-то рассылает его другим
 
     }
 }
