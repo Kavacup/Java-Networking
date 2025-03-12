@@ -1,6 +1,9 @@
 package ru.nstu.clientsrv.lab2.GUI;
 
 import java.awt.Dimension;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.IOException;
 import java.util.Collection;
 import java.util.LinkedList;
 
@@ -11,17 +14,30 @@ import javax.swing.JPanel;
 import ru.nstu.clientsrv.lab2.ClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.Topic;
+import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientDisconnect;
 
 public class ClientApp extends JFrame {
     private final ClientGUILeftPanel clientGUILeftPanel;
     private final ClientGUIRightPanel clientGUIRightPanel;
     private ClientSideHandler clientSideHandler;
-    private LinkedList<ClientMessage> shownMessages; // implements queue
-    private int maxMessagesAmount = 5;
+    private final LinkedList<ClientMessage> shownMessages; // implements queue
+    private final int maxMessagesAmount = 5;
 
     public ClientApp() {
         super("Client");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                ClientDisconnect endMessage = new ClientDisconnect();
+                try {
+                    endMessage.clientAction(clientSideHandler);
+                } catch (IOException e1) {
+                    e1.printStackTrace();
+                }
+                super.windowClosing(e);
+            }
+        });
 
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.X_AXIS));
@@ -93,5 +109,9 @@ public class ClientApp extends JFrame {
 
     public void setClientHandler(ClientSideHandler clientSideHandler) {
         this.clientSideHandler = clientSideHandler;
+    }
+
+    public ClientSideHandler getClientSideHandler() {
+        return clientSideHandler;
     }
 }

@@ -7,6 +7,7 @@ import java.net.Socket;
 
 import ru.nstu.clientsrv.lab2.GUI.ClientApp;
 import ru.nstu.clientsrv.lab2.messages.Message;
+import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientConnect;
 
 public class ClientSideHandler implements Runnable {
     private Socket socket;
@@ -25,8 +26,19 @@ public class ClientSideHandler implements Runnable {
         shouldRun = true;
     }
 
+    public void bindWithParent() {
+        parent.setClientHandler(this);
+    }
+
     @Override
     public void run() {
+        ClientConnect initMessage = new ClientConnect();
+        try {
+            initMessage.clientAction(this);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
         while (shouldRun) {
             try {
                 Message serverMessage = (Message) in.readObject();
@@ -43,7 +55,7 @@ public class ClientSideHandler implements Runnable {
             socket = new Socket(host, port);
             out = new ObjectOutputStream(socket.getOutputStream());
             in = new ObjectInputStream(socket.getInputStream());
-        } catch (Exception ignored) {
+        } catch (IOException ignored) {
             return false;
         }
         return true;

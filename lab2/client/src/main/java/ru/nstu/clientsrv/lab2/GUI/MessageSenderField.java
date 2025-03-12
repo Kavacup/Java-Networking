@@ -1,11 +1,15 @@
 package ru.nstu.clientsrv.lab2.GUI;
 
 import java.awt.Dimension;
+import java.io.IOException;
 
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+
+import ru.nstu.clientsrv.lab2.messages.ClientMessage;
+import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientTopicMessage;
 
 public class MessageSenderField extends JPanel {
     private final ClientGUIRightPanel parent;
@@ -32,8 +36,14 @@ public class MessageSenderField extends JPanel {
             ClientApp clientApp = parent.getParentApp();
             String user = clientApp.getUsername();
             String topic = clientApp.getSelectedTopic();
-            // clientApp.sendMessage(message, user, topic);
-            // SEND MESSAGE
+
+            ClientMessage clientMessage = clientApp.formMessage(message, user, topic);
+            ClientTopicMessage clientTopicMessage = new ClientTopicMessage(clientMessage);
+            try {
+                clientTopicMessage.clientAction(clientApp.getClientSideHandler());
+            } catch (IOException e1) {
+                e1.printStackTrace();
+            }
         });
     }
 
