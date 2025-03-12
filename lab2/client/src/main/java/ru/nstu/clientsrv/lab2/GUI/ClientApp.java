@@ -4,6 +4,8 @@ import java.awt.Dimension;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Vector;
+import ru.nstu.clientsrv.lab2.ClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.Topic;
 
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
@@ -12,6 +14,7 @@ import javax.swing.JPanel;
 public class ClientApp extends JFrame {
     private final ClientGUILeftPanel clientGUILeftPanel;
     private final ClientGUIRightPanel clientGUIRightPanel;
+    private ClientSideHandler clientSideHandler;
 
     public ClientApp() {
         super("Client");
@@ -28,10 +31,6 @@ public class ClientApp extends JFrame {
         pack();
 
         // REMOVE BELOW LATER
-        Vector<String> topics = new Vector<>();
-        for (int i = 1; i <= 8; i++) topics.add("Topic " + i);
-        showTopics(topics);
-
         Vector<TopicMessage> messages = new Vector<>();
         for (int i = 1; i <= 8; i++) {
             TopicMessage message = new TopicMessage(new Date(), "Topic " + i, "User " + i,
@@ -45,11 +44,11 @@ public class ClientApp extends JFrame {
         inboxPanel.removeAll();
         for (TopicMessage message : messages) inboxPanel.add(message);
     }
-    public void showTopics(Collection<String> topics) { // received from server once?
+    public void showTopics(Collection<Topic> topics) { // received from server once?
         TopicsScrollPanel topicsScrollPanel = clientGUILeftPanel.getTopicsScrollPanel();
         topicsScrollPanel.getTopicsPanel().removeAll();
-        for (String topic : topics) {
-            TopicRadioButton topicRadioButton = new TopicRadioButton(topic);
+        for (Topic topic : topics) {
+            TopicRadioButton topicRadioButton = new TopicRadioButton(topic.toString());
             clientGUILeftPanel.getTopicsScrollPanel().addTopic(topicRadioButton);
         }
     }
@@ -73,5 +72,8 @@ public class ClientApp extends JFrame {
     }
     public ClientGUIRightPanel getClientGUIRightPanel() {
         return clientGUIRightPanel;
+    }
+    public void setClientHandler(ClientSideHandler clientSideHandler) {
+        this.clientSideHandler = clientSideHandler;
     }
 }

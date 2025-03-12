@@ -1,0 +1,51 @@
+package ru.nstu.clientsrv.lab2.messages;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+public class Topic implements Serializable {
+    private short level;
+    private final String level1;
+    private final String level2;
+    private final String level3;
+
+    public Topic(String level1, String level2, String level3) {
+        this.level1 = level1;
+        this.level2 = level2;
+        this.level3 = level3;
+        level = 0;
+        if (level1 != null) level += 1;
+        if (level2 != null) level += 1;
+        if (level3 != null) level += 1;
+    }
+
+    public Topic(String topic) {
+        String[] levels = topic.split("[.]");
+        if (levels.length > 0) level1 = levels[0];
+        else level1 = null;
+        if (levels.length > 1) level2 = levels[1];
+        else level2 = null;
+        if (levels.length > 2) level3 = levels[2];
+        else level3 = null;
+        level = 0;
+        if (level1 != null) level += 1;
+        if (level2 != null) level += 1;
+        if (level3 != null) level += 1;
+    }
+
+    public String toString() {
+        return level1 + "." + level2 + "." + level3;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        Topic topic = (Topic) obj;
+        return Objects.equals(level1, topic.level1) &&
+                Objects.equals(level2, topic.level2) &&
+                Objects.equals(level3, topic.level3);
+    }
+
+    public short getLevel() {
+        return level;
+    }
+}
