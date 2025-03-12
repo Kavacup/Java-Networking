@@ -1,23 +1,13 @@
 package ru.nstu.clientsrv.lab2.messages;
 
+import java.io.IOException;
 import java.io.Serializable;
 
-public class Message implements Serializable {
-    private final String user;
-    private final Topic topic;
-    private final String message;
+import ru.nstu.clientsrv.lab2.ClientSideHandler;
+import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
 
-    public Message(String user, Topic topic, String message) {
-        this.user = user;
-        this.topic = topic;
-        this.message = message;
-    }
+public interface Message extends Serializable {
+    public void clientAction(ClientSideHandler clientSideHandler) throws IOException;
 
-    public Topic getTopic() {
-        return topic;
-    }
-
-    public String toString() {
-        return "[" + topic + "]: " + user + " - " + message;
-    }
+    public void serverAction(ServerSideHandler serverSideHandler) throws IOException;
 }

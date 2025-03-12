@@ -33,26 +33,33 @@ public class TopicsScrollPanel extends JPanel {
         add(jScrollPane, BorderLayout.CENTER);
         topicRadioButtons = new Vector<>();
     }
+
     public String getSelectedTopic() {
         String selectedTopic = null;
         int index = 0;
-        for (Enumeration<AbstractButton> buttons = buttonGroup.getElements(); selectedTopic == null && buttons.hasMoreElements(); index++) {
+        for (Enumeration<AbstractButton> buttons = buttonGroup.getElements(); selectedTopic == null
+                && buttons.hasMoreElements(); index++) {
             AbstractButton button = buttons.nextElement();
-            if (button.isSelected()) selectedTopic = topicRadioButtons.elementAt(index).getTopic();
+            if (button.isSelected())
+                selectedTopic = topicRadioButtons.elementAt(index).getTopic();
         }
         return selectedTopic;
     }
+
     public void addTopic(TopicRadioButton topicRadioButton) {
         topicsPanel.add(topicRadioButton);
         buttonGroup.add(topicRadioButton.getJRadioButton());
         topicRadioButtons.add(topicRadioButton);
     }
+
     public ButtonGroup getButtonGroup() {
         return buttonGroup;
     }
+
     public ClientGUILeftPanel getParent() {
         return parent;
     }
+
     public JPanel getTopicsPanel() {
         return topicsPanel;
     }

@@ -1,9 +1,13 @@
 package ru.nstu.clientsrv.lab2;
 
-import ru.nstu.clientsrv.lab2.messages.Message;
-import ru.nstu.clientsrv.lab2.messages.Topic;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-import java.util.*;
+import ru.nstu.clientsrv.lab2.messages.Topic;
 
 public class Storage {
     private final List<String> clientList; // Active clients
@@ -24,7 +28,8 @@ public class Storage {
 
     public boolean addClient(String client) {
         synchronized (clientList) {
-            if (clientList.contains(client)) return false;
+            if (clientList.contains(client))
+                return false;
 
             clientList.add(client);
         }
@@ -34,7 +39,8 @@ public class Storage {
 
     public boolean removeClient(String client) {
         synchronized (clientList) {
-            if (!clientList.contains(client)) return false;
+            if (!clientList.contains(client))
+                return false;
 
             clientList.remove(client);
         }
@@ -44,7 +50,8 @@ public class Storage {
 
     public boolean subTopic(String client, Topic topic) {
         synchronized (topics) {
-            if (!topics.contains(topic) || !clientList.contains(client)) return false;
+            if (!topics.contains(topic) || !clientList.contains(client))
+                return false;
 
             clientToTopicsMap.get(client).add(topic);
             topicToClientsMap.get(topic).add(client);
@@ -55,7 +62,8 @@ public class Storage {
 
     public boolean unsubTopic(String client, Topic topic) {
         synchronized (topics) {
-            if (!topics.contains(topic) || !clientList.contains(client)) return false;
+            if (!topics.contains(topic) || !clientList.contains(client))
+                return false;
 
             clientToTopicsMap.get(client).remove(topic);
             topicToClientsMap.get(topic).remove(client);
@@ -66,7 +74,8 @@ public class Storage {
 
     public boolean createTopic(Topic topic) {
         synchronized (topics) {
-            if (topics.contains(topic)) return false;
+            if (topics.contains(topic))
+                return false;
 
             topics.add(topic);
             topicToClientsMap.put(topic, new ArrayList<>());
@@ -77,7 +86,8 @@ public class Storage {
 
     public boolean deleteTopic(Topic topic) {
         synchronized (topics) {
-            if (!topics.contains(topic)) return false;
+            if (!topics.contains(topic))
+                return false;
 
             topics.remove(topic);
 

@@ -1,14 +1,14 @@
 package ru.nstu.clientsrv.lab2;
 
-import ru.nstu.clientsrv.lab2.messages.*;
-import ru.nstu.clientsrv.lab2.GUI.ClientApp;
-
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 
-public class ClientSideHandler implements Runnable{
+import ru.nstu.clientsrv.lab2.GUI.ClientApp;
+import ru.nstu.clientsrv.lab2.messages.Message;
+
+public class ClientSideHandler implements Runnable {
     private Socket socket;
     private ObjectOutputStream out;
     private ObjectInputStream in;
@@ -16,63 +16,63 @@ public class ClientSideHandler implements Runnable{
     private boolean isConnected;
     private boolean shouldRun;
 
+    private final String host = "127.0.0.1";
+    private final int port = 3232;
+
     public ClientSideHandler(ClientApp parent) {
         assert parent != null;
         this.parent = parent;
-        isConnected = connectToServer("127.0.0.1", 3232);
-        // if (isConnected) {
-        //     try {
-        //         Client client = new Client(parent.getUsername());
-        //         sendClient(client);
-        //         receiveTopicList();
-        //     } catch (IOException | ClassNotFoundException e) {
-        //         e.printStackTrace();
-        //     }
-        // }
+        shouldRun = true;
     }
 
     @Override
     public void run() {
         while (shouldRun) {
             try {
-                ServerMessage serverMessage = in.readObject();
-                serverMessage.react();
+                Message serverMessage = (Message) in.readObject();
+                serverMessage.clientAction(this);
             } catch (IOException | ClassNotFoundException e) {
                 e.printStackTrace();
             }
         }
+        disconnectFromServer();
     }
 
-    public boolean connectToServer(String host, int port) {
+    private boolean connectToServer(String host, int port) {
         try {
             socket = new Socket(host, port);
             out = new ObjectOutputStream(socket.getOutputStream());
             in = new ObjectInputStream(socket.getInputStream());
-        } catch (Exception ignored){
+        } catch (Exception ignored) {
             return false;
         }
         return true;
     }
 
-    public void disconnectFromServer() {
-        try {
-            socket.close();
-        } catch (IOException ignored) {}
-    }
-
-    public void sendClient(Client client) throws IOException {
-        out.writeObject(MessageType.CLIENT);
-        out.writeObject(client);
-    }
-
-    public void receiveTopicList() throws IOException, ClassNotFoundException {
-        MessageType ignoredType = (MessageType) in.readObject();
-        TopicList list = (TopicList) in.readObject();
-        parent.showTopics(list.getTopics());
+    private void disconnectFromServer() {
+        if (isConnected) {
+            try {
+                out.close();
+                in.close();
+                socket.close();
+            } catch (IOException e) {
+                e.printStackTrace();
+            } finally {
+                isConnected = false;
+            }
+        }
     }
 
     public ClientApp getParent() {
         return parent;
+    }
+
+    public ObjectOutputStream getOutputStream() {
+        return out;
+    }
+
+    public ObjectInputStream getInputStream() {
+        return in;
     }
 
     public boolean isConnected() {
@@ -85,5 +85,19 @@ public class ClientSideHandler implements Runnable{
 
     public boolean isShouldRun() {
         return shouldRun;
+    }
+
+    private String getHost() {
+        return host;
+    }
+
+    private int getPort() {
+        return port;
+    }
+
+    public boolean tryToConnect() {
+        if (!isConnected)
+            isConnected = connectToServer(getHost(), getPort());
+        return isConnected;
     }
 }

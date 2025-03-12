@@ -1,14 +1,14 @@
 package ru.nstu.clientsrv.lab2;
 
-import ru.nstu.clientsrv.lab2.handlers.ClientHandler;
+import java.io.IOException;
+import java.net.ServerSocket;
+import java.net.Socket;
+
+import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
 import ru.nstu.clientsrv.lab2.messages.Topic;
 import ru.nstu.clientsrv.lab2.services.ClientService;
 import ru.nstu.clientsrv.lab2.services.MessageService;
 import ru.nstu.clientsrv.lab2.services.TopicService;
-
-import java.io.IOException;
-import java.net.ServerSocket;
-import java.net.Socket;
 
 public class Server {
     private static ServerSocket server;
@@ -39,9 +39,10 @@ public class Server {
 
                 while (true) {
                     Socket clientSocket = server.accept();
-                    System.out.println("New connection: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort());
+                    System.out
+                            .println("New connection: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort());
 
-                    new Thread(new ClientHandler(
+                    new Thread(new ServerSideHandler(
                             clientSocket,
                             clientService,
                             topicService,

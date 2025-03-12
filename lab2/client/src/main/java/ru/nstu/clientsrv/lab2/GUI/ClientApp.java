@@ -2,19 +2,22 @@ package ru.nstu.clientsrv.lab2.GUI;
 
 import java.awt.Dimension;
 import java.util.Collection;
-import java.util.Date;
-import java.util.Vector;
-import ru.nstu.clientsrv.lab2.ClientSideHandler;
-import ru.nstu.clientsrv.lab2.messages.Topic;
+import java.util.LinkedList;
 
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import ru.nstu.clientsrv.lab2.ClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.ClientMessage;
+import ru.nstu.clientsrv.lab2.messages.Topic;
+
 public class ClientApp extends JFrame {
     private final ClientGUILeftPanel clientGUILeftPanel;
     private final ClientGUIRightPanel clientGUIRightPanel;
     private ClientSideHandler clientSideHandler;
+    private LinkedList<ClientMessage> shownMessages; // implements queue
+    private int maxMessagesAmount = 5;
 
     public ClientApp() {
         super("Client");
@@ -30,20 +33,18 @@ public class ClientApp extends JFrame {
         setPreferredSize(new Dimension(800, 600));
         pack();
 
-        // REMOVE BELOW LATER
-        Vector<TopicMessage> messages = new Vector<>();
-        for (int i = 1; i <= 8; i++) {
-            TopicMessage message = new TopicMessage(new Date(), "Topic " + i, "User " + i,
-                    "Message " + i);
-            messages.add(message);
-        }
-        showMessages(messages);
+        shownMessages = new LinkedList<>();
     }
-    public void showMessages(Collection<TopicMessage> messages) { // received from server?
+
+    public void showMessages() { // received from server?
         JPanel inboxPanel = clientGUIRightPanel.getInboxScrollPanel().getInboxPanel();
-        inboxPanel.removeAll();
-        for (TopicMessage message : messages) inboxPanel.add(message);
+        inboxPanel.removeAll(); // probably not effective, but idc
+        for (ClientMessage message : shownMessages) {
+            TopicMessage topicMessage = new TopicMessage(message);
+            inboxPanel.add(topicMessage);
+        }
     }
+
     public void showTopics(Collection<Topic> topics) { // received from server once?
         TopicsScrollPanel topicsScrollPanel = clientGUILeftPanel.getTopicsScrollPanel();
         topicsScrollPanel.getTopicsPanel().removeAll();
@@ -52,27 +53,44 @@ public class ClientApp extends JFrame {
             clientGUILeftPanel.getTopicsScrollPanel().addTopic(topicRadioButton);
         }
     }
-    public void sendMessage(String message, String user, String topic) { // send to socket here
-        Date date = new Date();
-        System.out.println("Send at " + date + " by " + user + " to " + topic + ": " + message);
+
+    public ClientMessage formMessage(String message, String user, String topicName) { // send this to socket
+        Topic topic = new Topic(topicName);
+        ClientMessage clientMessage = new ClientMessage(message, user, topic);
+        return clientMessage;
     }
+
+    public void receiveMessage(ClientMessage clientMessage) {
+        int currentSize = shownMessages.size();
+        if (currentSize == maxMessagesAmount) {
+            shownMessages.removeFirst();
+        }
+        shownMessages.addLast(clientMessage);
+        showMessages(); // EXTREAM HYPE
+    }
+
     public String getUsername() {
         String username = getClientGUILeftPanel().getUserNamePicker().getUsername();
-        if (username.isEmpty()) username = "Anonymous";
+        if (username.isEmpty())
+            username = "Anonymous";
         return username;
     }
+
     public String getSelectedTopic() {
         String topic = getClientGUILeftPanel().getTopicsScrollPanel().getSelectedTopic();
-        if (topic == null) topic = "General";
+        if (topic == null)
+            topic = "General";
         return topic;
     }
 
     public ClientGUILeftPanel getClientGUILeftPanel() {
         return clientGUILeftPanel;
     }
+
     public ClientGUIRightPanel getClientGUIRightPanel() {
         return clientGUIRightPanel;
     }
+
     public void setClientHandler(ClientSideHandler clientSideHandler) {
         this.clientSideHandler = clientSideHandler;
     }

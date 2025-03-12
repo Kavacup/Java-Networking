@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+
 public class InboxScrollPanel extends JPanel {
     private final ClientGUIRightPanel parent;
     private final JPanel inboxPanel;
@@ -26,9 +27,11 @@ public class InboxScrollPanel extends JPanel {
 
         add(jScrollPane, BorderLayout.CENTER);
     }
+
     public JPanel getInboxPanel() {
         return inboxPanel;
     }
+
     public JScrollPane getJScrollPane() {
         return jScrollPane;
     }

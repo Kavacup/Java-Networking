@@ -37,6 +37,7 @@ public class TopicRadioButton extends JPanel {
     public JRadioButton getJRadioButton() {
         return jRadioButton;
     }
+
     public String getTopic() {
         return topicLabel.getText();
     }

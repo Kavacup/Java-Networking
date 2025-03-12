@@ -14,23 +14,35 @@ public class Topic implements Serializable {
         this.level2 = level2;
         this.level3 = level3;
         level = 0;
-        if (level1 != null) level += 1;
-        if (level2 != null) level += 1;
-        if (level3 != null) level += 1;
+        if (level1 != null)
+            level += 1;
+        if (level2 != null)
+            level += 1;
+        if (level3 != null)
+            level += 1;
     }
 
     public Topic(String topic) {
         String[] levels = topic.split("[.]");
-        if (levels.length > 0) level1 = levels[0];
-        else level1 = null;
-        if (levels.length > 1) level2 = levels[1];
-        else level2 = null;
-        if (levels.length > 2) level3 = levels[2];
-        else level3 = null;
+        if (levels.length > 0)
+            level1 = levels[0];
+        else
+            level1 = null;
+        if (levels.length > 1)
+            level2 = levels[1];
+        else
+            level2 = null;
+        if (levels.length > 2)
+            level3 = levels[2];
+        else
+            level3 = null;
         level = 0;
-        if (level1 != null) level += 1;
-        if (level2 != null) level += 1;
-        if (level3 != null) level += 1;
+        if (level1 != null)
+            level += 1;
+        if (level2 != null)
+            level += 1;
+        if (level3 != null)
+            level += 1;
     }
 
     public String toString() {

@@ -24,6 +24,7 @@ public class MessageSenderField extends JPanel {
         addSendListener();
         add(sendButton);
     }
+
     private void addSendListener() {
         sendButton.addActionListener(e -> {
             String message = getMessage();
@@ -31,16 +32,19 @@ public class MessageSenderField extends JPanel {
             ClientApp clientApp = parent.getParentApp();
             String user = clientApp.getUsername();
             String topic = clientApp.getSelectedTopic();
-            clientApp.sendMessage(message, user, topic);
+            // clientApp.sendMessage(message, user, topic);
+            // SEND MESSAGE
         });
     }
 
     public String getMessage() {
         return textField.getText();
     }
+
     public void clearMessage() {
         textField.setText(null);
     }
+
     public JButton getSendButton() {
         return sendButton;
     }

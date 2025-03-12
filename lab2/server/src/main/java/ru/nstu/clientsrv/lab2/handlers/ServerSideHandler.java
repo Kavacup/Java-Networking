@@ -10,7 +10,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 
-public class ClientHandler implements Runnable {
+public class ServerSideHandler implements Runnable {
     private final Socket clientSocket;
     private final ClientService clientService;
     private final TopicService topicService;
@@ -20,10 +20,10 @@ public class ClientHandler implements Runnable {
     private Client client;
     private boolean shouldExit = false;
 
-    public ClientHandler(Socket clientSocket,
-                         ClientService clientService,
-                         TopicService topicService,
-                         MessageService messageService) {
+    public ServerSideHandler(Socket clientSocket,
+            ClientService clientService,
+            TopicService topicService,
+            MessageService messageService) {
         this.clientSocket = clientSocket;
         this.clientService = clientService;
         this.topicService = topicService;
@@ -70,14 +70,17 @@ public class ClientHandler implements Runnable {
             } catch (ClassNotFoundException e) {
                 System.err.println("Failed to resolve class: " + e.getMessage());
             } finally {
-                if (in != null) in.close();
-                if (out != null) out.close();
+                if (in != null)
+                    in.close();
+                if (out != null)
+                    out.close();
                 if (client != null) {
                     System.err.println("Client disconnected: " + client.getName());
                     clientService.removeClient(client);
                     messageService.removeClient(client.getName());
                 } else {
-                    System.err.println("Client disconnected: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort());
+                    System.err.println(
+                            "Client disconnected: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort());
                 }
             }
         } catch (IOException e) {
