@@ -1,4 +1,4 @@
-package ru.nstu.clientsrv.lab2.messages.interfaces;
+package ru.nstu.clientsrv.lab2.messages.interfaces.client;
 
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;

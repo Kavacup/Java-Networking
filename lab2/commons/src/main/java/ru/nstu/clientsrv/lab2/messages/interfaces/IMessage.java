@@ -1,5 +1,8 @@
 package ru.nstu.clientsrv.lab2.messages.interfaces;
 
+import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
+
 import java.io.IOException;
 import java.io.Serializable;
 

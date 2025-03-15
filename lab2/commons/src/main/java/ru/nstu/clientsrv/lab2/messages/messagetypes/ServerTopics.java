@@ -3,10 +3,10 @@ package ru.nstu.clientsrv.lab2.messages.messagetypes;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 
-import ru.nstu.clientsrv.lab2.messages.*;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IClientApp;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IClientSideHandler;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IServerSideHandler;
+import ru.nstu.clientsrv.lab2.messages.entities.TopicList;
+import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientApp;
+import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 
 public class ServerTopics implements IMessage { // инициатор - сервер

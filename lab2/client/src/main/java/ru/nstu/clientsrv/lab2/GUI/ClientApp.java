@@ -11,11 +11,10 @@ import javax.swing.BoxLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
-import ru.nstu.clientsrv.lab2.ClientSideHandler;
-import ru.nstu.clientsrv.lab2.messages.ClientMessage;
-import ru.nstu.clientsrv.lab2.messages.Topic;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IClientApp;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab2.messages.entities.Topic;
+import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientApp;
+import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientDisconnect;
 
 public class ClientApp extends JFrame implements IClientApp {

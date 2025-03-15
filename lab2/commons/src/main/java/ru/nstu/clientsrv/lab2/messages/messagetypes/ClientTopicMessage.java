@@ -3,9 +3,9 @@ package ru.nstu.clientsrv.lab2.messages.messagetypes;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 
-import ru.nstu.clientsrv.lab2.messages.ClientMessage;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IClientSideHandler;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IServerSideHandler;
+import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 
 public class ClientTopicMessage implements IMessage {

@@ -10,7 +10,7 @@ import java.util.Date;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-import ru.nstu.clientsrv.lab2.messages.ClientMessage;
+import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
 
 public class TopicMessage extends JPanel {
     public TopicMessage(Date date, String topicName, String sender, String message) {

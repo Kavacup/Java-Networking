@@ -8,7 +8,7 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
-import ru.nstu.clientsrv.lab2.messages.ClientMessage;
+import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientTopicMessage;
 
 public class MessageSenderField extends JPanel {

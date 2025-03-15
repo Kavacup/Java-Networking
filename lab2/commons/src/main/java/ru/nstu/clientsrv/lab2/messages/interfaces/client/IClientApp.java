@@ -1,7 +1,7 @@
-package ru.nstu.clientsrv.lab2.messages.interfaces;
+package ru.nstu.clientsrv.lab2.messages.interfaces.client;
 
-import ru.nstu.clientsrv.lab2.messages.ClientMessage;
-import ru.nstu.clientsrv.lab2.messages.Topic;
+import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 
 import java.util.Collection;
 

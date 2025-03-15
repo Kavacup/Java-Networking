@@ -6,8 +6,8 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 
 import ru.nstu.clientsrv.lab2.GUI.ClientApp;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IClientApp;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientApp;
+import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientConnect;
 

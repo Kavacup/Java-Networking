@@ -1,4 +1,4 @@
-package ru.nstu.clientsrv.lab2.messages;
+package ru.nstu.clientsrv.lab2.messages.entities;
 
 import java.io.Serializable;
 import java.util.Objects;
