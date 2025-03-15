@@ -10,6 +10,8 @@ import java.util.Date;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
+
 public class TopicMessage extends JPanel {
     public TopicMessage(Date date, String topicName, String sender, String message) {
         setPreferredSize(new Dimension(0, 80));
@@ -18,6 +20,11 @@ public class TopicMessage extends JPanel {
         setAlignmentX(Component.LEFT_ALIGNMENT);
 
         layoutContainer(date, topicName, sender, message);
+    }
+
+    public TopicMessage(ClientMessage clientMessage) {
+        this(clientMessage.getDate(), clientMessage.getTopic().toString(), clientMessage.getUser(),
+                clientMessage.getMessage());
     }
 
     private void layoutContainer(Date date, String topicName, String sender, String message) {

@@ -26,9 +26,11 @@ public class ClientGUIRightPanel extends JPanel {
     public ClientApp getParentApp() {
         return parentApp;
     }
+
     public InboxScrollPanel getInboxScrollPanel() {
         return inboxScrollPanel;
     }
+
     public MessageSenderField getMessageSenderField() {
         return messageSenderField;
     }

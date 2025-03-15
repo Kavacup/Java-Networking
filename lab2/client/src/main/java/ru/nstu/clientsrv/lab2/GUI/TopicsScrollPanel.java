@@ -12,6 +12,7 @@ import javax.swing.JScrollPane;
 
 public class TopicsScrollPanel extends JPanel {
     private final ClientGUILeftPanel parent;
+    private final JScrollPane jScrollPane;
     private final JPanel topicsPanel;
     private final ButtonGroup buttonGroup;
     private final Vector<TopicRadioButton> topicRadioButtons;
@@ -23,7 +24,7 @@ public class TopicsScrollPanel extends JPanel {
         topicsPanel = new JPanel();
         topicsPanel.setLayout(new BoxLayout(topicsPanel, BoxLayout.Y_AXIS));
 
-        JScrollPane jScrollPane = new JScrollPane(topicsPanel);
+        jScrollPane = new JScrollPane(topicsPanel);
         jScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         jScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
@@ -33,26 +34,33 @@ public class TopicsScrollPanel extends JPanel {
         add(jScrollPane, BorderLayout.CENTER);
         topicRadioButtons = new Vector<>();
     }
+
     public String getSelectedTopic() {
         String selectedTopic = null;
         int index = 0;
-        for (Enumeration<AbstractButton> buttons = buttonGroup.getElements(); selectedTopic == null && buttons.hasMoreElements(); index++) {
+        for (Enumeration<AbstractButton> buttons = buttonGroup.getElements(); selectedTopic == null
+                && buttons.hasMoreElements(); index++) {
             AbstractButton button = buttons.nextElement();
-            if (button.isSelected()) selectedTopic = topicRadioButtons.elementAt(index).getTopic();
+            if (button.isSelected())
+                selectedTopic = topicRadioButtons.elementAt(index).getTopic();
         }
         return selectedTopic;
     }
+
     public void addTopic(TopicRadioButton topicRadioButton) {
         topicsPanel.add(topicRadioButton);
         buttonGroup.add(topicRadioButton.getJRadioButton());
         topicRadioButtons.add(topicRadioButton);
     }
+
     public ButtonGroup getButtonGroup() {
         return buttonGroup;
     }
+
     public ClientGUILeftPanel getParent() {
         return parent;
     }
+
     public JPanel getTopicsPanel() {
         return topicsPanel;
     }

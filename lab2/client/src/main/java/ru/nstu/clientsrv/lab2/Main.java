@@ -1,14 +1,15 @@
 package ru.nstu.clientsrv.lab2;
 
+import java.io.IOException;
+
 import ru.nstu.clientsrv.lab2.GUI.ClientApp;
 
 public class Main {
-    public static void main(String[] args) {
-        System.out.println("Hello from client!");
-//        SeriousClass seriousClass = new SeriousClass();
-//        System.out.println(seriousClass.seriousData);
-
+    public static void main(String[] args) throws IOException, ClassNotFoundException, InterruptedException {
         ClientApp clientApp = new ClientApp();
-        clientApp.setVisible(true);
+        ClientSideHandler clientSideHandler = new ClientSideHandler(clientApp);
+        clientSideHandler.bindWithParent();
+        Thread thread = new Thread(clientSideHandler);
+        thread.start();
     }
 }

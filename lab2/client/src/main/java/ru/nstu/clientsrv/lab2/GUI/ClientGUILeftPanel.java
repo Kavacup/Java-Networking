@@ -24,12 +24,15 @@ public class ClientGUILeftPanel extends JPanel {
         userNamePicker = new UserNamePicker(this);
         add(userNamePicker, BorderLayout.SOUTH);
     }
+
     public ClientApp getParentFrame() {
         return parentFrame;
     }
+
     public TopicsScrollPanel getTopicsScrollPanel() {
         return topicsScrollPanel;
     }
+
     public UserNamePicker getUserNamePicker() {
         return userNamePicker;
     }
