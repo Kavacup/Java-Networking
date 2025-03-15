@@ -6,6 +6,8 @@ import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
+import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientDisconnect;
+import ru.nstu.clientsrv.lab2.messages.messagetypes.ServerDisconnect;
 import ru.nstu.clientsrv.lab2.services.MessageService;
 import ru.nstu.clientsrv.lab2.services.StorageService;
 
@@ -79,15 +81,18 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     }
 
     @Override
-    public void disconnectClient() {
+    public void disconnectClient() throws IOException {
         shouldExit = true;
+        new ServerDisconnect().serverAction(this);
     }
 
     @Override
     public void send(IMessage type, Serializable message) throws IOException {
         synchronized (out) {
             out.writeObject(type);
-            out.writeObject(message);
+            if (message != null) {
+                out.writeObject(message);
+            }
             out.flush();
         }
     }

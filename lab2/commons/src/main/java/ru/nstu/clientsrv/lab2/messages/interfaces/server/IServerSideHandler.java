@@ -12,7 +12,7 @@ import java.io.Serializable;
 public interface IServerSideHandler {
     public void connectClient(String name);
 
-    public void disconnectClient();
+    public void disconnectClient() throws IOException;
 
     public void send(IMessage type, Serializable message) throws IOException;
 
