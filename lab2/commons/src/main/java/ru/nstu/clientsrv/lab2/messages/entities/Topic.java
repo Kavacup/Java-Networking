@@ -69,6 +69,11 @@ public class Topic implements Serializable {
                 Objects.equals(level3, topic.level3);
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hash(level, level1, level2, level3);
+    }
+
     public short getLevel() {
         return level;
     }

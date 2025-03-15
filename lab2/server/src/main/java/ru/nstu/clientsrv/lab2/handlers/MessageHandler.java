@@ -1,5 +1,6 @@
 package ru.nstu.clientsrv.lab2.handlers;
 
+import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ServerTopicMessage;
 import ru.nstu.clientsrv.lab2.services.MessageService;
 
@@ -31,7 +32,7 @@ public class MessageHandler implements Runnable {
     private void sendMessages() {
         var clients = messageService.getClients();
         var message = messageService.getLastMessage();
-        System.out.println("Message received: " + message);
+        System.out.println("Message received in topic \"" + message.getTopic().toString() + "\": " + message.getMessage());
 
         synchronized (clients) {
             for (var client : messageService.getAllRecipients(message.getTopic())) {
