@@ -3,7 +3,7 @@ package ru.nstu.clientsrv.lab2.messages.entities;
 import java.io.Serializable;
 import java.util.Objects;
 
-public class Topic implements Serializable {
+public class Topic implements Serializable, Comparable<Topic> {
     private short level;
     private final String level1;
     private final String level2;
@@ -72,6 +72,11 @@ public class Topic implements Serializable {
     @Override
     public int hashCode() {
         return Objects.hash(level, level1, level2, level3);
+    }
+
+    @Override
+    public int compareTo(Topic arg0) {
+        return toString().compareTo(arg0.toString());
     }
 
     public short getLevel() {
