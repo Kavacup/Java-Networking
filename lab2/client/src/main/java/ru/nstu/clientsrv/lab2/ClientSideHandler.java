@@ -7,16 +7,16 @@ import java.net.Socket;
 
 import ru.nstu.clientsrv.lab2.GUI.ClientApp;
 import ru.nstu.clientsrv.lab2.messages.entities.Client;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientApp;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientConnect;
 
 public class ClientSideHandler implements Runnable, IClientSideHandler {
     private Socket socket;
     private ObjectOutputStream out;
     private ObjectInputStream in;
-    private ClientApp parent;
+    private final ClientApp parent;
     private boolean isConnected;
     private boolean shouldRun;
 
@@ -35,6 +35,16 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
     @Override
     public void run() {
+        while (!tryToConnect() || parent.getUsername().equals("Anonymous")) {
+            synchronized (this) {
+                try {
+                    this.wait();
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
         ClientConnect initMessage = new ClientConnect(new Client(parent.getUsername()));
         try {
             initMessage.clientAction(this);

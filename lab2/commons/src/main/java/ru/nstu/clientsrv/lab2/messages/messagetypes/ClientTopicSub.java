@@ -1,19 +1,19 @@
 package ru.nstu.clientsrv.lab2.messages.messagetypes;
 
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
 
-import java.io.IOException;
-import java.io.ObjectOutputStream;
-
 /**
- * <h1> Client -> Server </h1>
- * <h3> Client writes: </h3>
+ * <h1>Client -> Server</h1>
+ * <h3>Client writes:</h3>
  * <ul>
- *     <li>ClientTopicSub</li>
- *     <li>Topic</li>
+ * <li>ClientTopicSub</li>
+ * <li>Topic</li>
  * </ul>
  */
 public class ClientTopicSub implements IMessage {

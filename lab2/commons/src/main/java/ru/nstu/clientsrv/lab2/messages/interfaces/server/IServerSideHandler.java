@@ -1,13 +1,13 @@
 package ru.nstu.clientsrv.lab2.messages.interfaces.server;
 
+import java.io.IOException;
+import java.io.Serializable;
+
 import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
-
-import java.io.IOException;
-import java.io.Serializable;
 
 public interface IServerSideHandler {
     public void connectClient(String name);

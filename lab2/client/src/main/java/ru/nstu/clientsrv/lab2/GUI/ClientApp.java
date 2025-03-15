@@ -55,7 +55,7 @@ public class ClientApp extends JFrame implements IClientApp {
         shownMessages = new LinkedList<>();
     }
 
-    public void showMessages() { // received from server?
+    public void showMessages() {
         JPanel inboxPanel = clientGUIRightPanel.getInboxScrollPanel().getInboxPanel();
         inboxPanel.removeAll(); // probably not effective, but idc
         for (ClientMessage message : shownMessages) {
@@ -70,8 +70,10 @@ public class ClientApp extends JFrame implements IClientApp {
         topicsScrollPanel.getTopicsPanel().removeAll();
         for (Topic topic : topics) {
             TopicRadioButton topicRadioButton = new TopicRadioButton(topic.toString());
-            clientGUILeftPanel.getTopicsScrollPanel().addTopic(topicRadioButton);
+            topicsScrollPanel.addTopic(topicRadioButton);
         }
+        topicsScrollPanel.revalidate();
+        topicsScrollPanel.repaint();
     }
 
     public ClientMessage formMessage(String message, String user, String topicName) { // send this to socket
@@ -93,7 +95,7 @@ public class ClientApp extends JFrame implements IClientApp {
     public String getUsername() {
         String username = getClientGUILeftPanel().getUserNamePicker().getUsername();
         if (username.isEmpty())
-            username = "Anonymous";
+            username = "Anonymous"; // why if unique
         return username;
     }
 

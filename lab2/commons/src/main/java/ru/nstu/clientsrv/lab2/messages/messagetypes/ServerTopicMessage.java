@@ -1,25 +1,24 @@
 package ru.nstu.clientsrv.lab2.messages.messagetypes;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+
 import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
-import ru.nstu.clientsrv.lab2.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientApp;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
 
-import java.io.IOException;
-import java.io.ObjectInputStream;
-
 /**
- * <h1> Server -> Client </h1>
- * <h3> Server writes: </h3>
+ * <h1>Server -> Client</h1>
+ * <h3>Server writes:</h3>
  * <ul>
- *     <li>ServerTopicMessage</li>
- *     <li>ClientMessage</li>
+ * <li>ServerTopicMessage</li>
+ * <li>ClientMessage</li>
  * </ul>
  */
-public class ServerTopicMessage implements IMessage { // инициатор - сервер
-    private final ClientMessage clientMessage; // новое сообщение от сервера, мб лучше слать коллекции, но пока так
+public class ServerTopicMessage implements IMessage {
+    private final ClientMessage clientMessage;
 
     public ServerTopicMessage(ClientMessage clientMessage) {
         this.clientMessage = clientMessage;
@@ -31,7 +30,7 @@ public class ServerTopicMessage implements IMessage { // инициатор - с
         ObjectInputStream in = clientSideHandler.getInputStream();
         try {
             ClientMessage message = (ClientMessage) in.readObject();
-            clientApp.receiveMessage(message); // принимает одно сообщение, см. в глубь для изменения на коллекции
+            clientApp.receiveMessage(message);
         } catch (ClassNotFoundException | IOException e) {
             e.printStackTrace();
         }
@@ -39,6 +38,6 @@ public class ServerTopicMessage implements IMessage { // инициатор - с
 
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
-        serverSideHandler.send(this, this.clientMessage); // Send new message
+        serverSideHandler.send(this, this.clientMessage);
     }
 }

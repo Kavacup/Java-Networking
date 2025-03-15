@@ -1,20 +1,20 @@
 package ru.nstu.clientsrv.lab2.messages.messagetypes;
 
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
 
-import java.io.IOException;
-import java.io.ObjectOutputStream;
-
 /**
- * <h1> Client -> Server </h1>
- * <h3> Client writes: </h3>
+ * <h1>Client -> Server</h1>
+ * <h3>Client writes:</h3>
  * <ul>
- *     <li>ClientDisconnect</li>
+ * <li>ClientDisconnect</li>
  * </ul>
  */
-public class ClientDisconnect implements IMessage { // инициатор - клиент
+public class ClientDisconnect implements IMessage {
     @Override
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
         boolean isConnected = clientSideHandler.tryToConnect();
@@ -23,7 +23,7 @@ public class ClientDisconnect implements IMessage { // инициатор - кл
             out.writeObject(this);
             out.flush();
         }
-        clientSideHandler.setShouldRun(false); // флаг цикла в ClientSideHandler::run()
+        clientSideHandler.setShouldRun(false);
     }
 
     @Override

@@ -12,6 +12,7 @@ import javax.swing.JScrollPane;
 
 public class TopicsScrollPanel extends JPanel {
     private final ClientGUILeftPanel parent;
+    private final JScrollPane jScrollPane;
     private final JPanel topicsPanel;
     private final ButtonGroup buttonGroup;
     private final Vector<TopicRadioButton> topicRadioButtons;
@@ -23,7 +24,7 @@ public class TopicsScrollPanel extends JPanel {
         topicsPanel = new JPanel();
         topicsPanel.setLayout(new BoxLayout(topicsPanel, BoxLayout.Y_AXIS));
 
-        JScrollPane jScrollPane = new JScrollPane(topicsPanel);
+        jScrollPane = new JScrollPane(topicsPanel);
         jScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         jScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
