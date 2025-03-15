@@ -50,6 +50,8 @@ public class ClientApp extends JFrame implements IClientApp {
         setPreferredSize(new Dimension(800, 600));
         pack();
 
+        this.setVisible(true);
+
         shownMessages = new LinkedList<>();
     }
 

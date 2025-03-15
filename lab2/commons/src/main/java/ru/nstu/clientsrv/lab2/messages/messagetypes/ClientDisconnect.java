@@ -19,9 +19,9 @@ public class ClientDisconnect implements IMessage { // инициатор - кл
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
         boolean isConnected = clientSideHandler.tryToConnect();
         if (isConnected) {
-            ObjectOutputStream objectOutputStream = clientSideHandler.getOutputStream();
-            objectOutputStream.writeObject(this);
-            objectOutputStream.flush();
+            ObjectOutputStream out = clientSideHandler.getOutputStream();
+            out.writeObject(this);
+            out.flush();
         }
         clientSideHandler.setShouldRun(false); // флаг цикла в ClientSideHandler::run()
     }

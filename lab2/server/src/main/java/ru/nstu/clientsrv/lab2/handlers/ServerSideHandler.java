@@ -42,6 +42,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
                 while (!shouldExit) {
                     IMessage message = (IMessage) in.readObject();
+                    System.out.println("New message! Type = " + message.getClass());
                     message.serverAction(this);
                 }
             } catch (ClassNotFoundException e) {
@@ -67,9 +68,14 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void connectClient(String name) {
+        System.out.println("New client name: " + name);
         client = name;
-        storageService.addClient(client);
-        messageService.registerClient(client, this);
+        if (!storageService.addClient(client)) {
+            System.err.println("Client with this name already connected: " + name);
+            shouldExit = true;
+        } else {
+            messageService.registerClient(client, this);
+        }
     }
 
     @Override
@@ -103,16 +109,31 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void subTopic(Topic topic) {
+        if (topic.getLevel() == 0) {
+            System.err.println("Received invalid topic!");
+            return;
+        }
         storageService.subTopic(client, topic);
     }
 
     @Override
     public void unsubTopic(Topic topic) {
+        if (topic.getLevel() == 0) {
+            System.err.println("Received invalid topic!");
+            return;
+        }
         storageService.unsubTopic(client, topic);
     }
 
     @Override
     public void registerNewMessage(ClientMessage message) {
+        if (message.getTopic() == null ||
+                message.getMessage() == null ||
+                message.getUser() == null ||
+                message.getDate() == null) {
+            System.err.println("Received invalid message!");
+            return;
+        }
         messageService.newMessage(message);
     }
 

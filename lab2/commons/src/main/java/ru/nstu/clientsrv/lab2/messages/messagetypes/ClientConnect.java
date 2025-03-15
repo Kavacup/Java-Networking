@@ -17,13 +17,20 @@ import java.io.ObjectOutputStream;
  * </ul>
  */
 public class ClientConnect implements IMessage {
+    private final Client client;
+
+    public ClientConnect(Client client) {
+        this.client = client;
+    }
+
     @Override
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
         boolean isConnected = clientSideHandler.tryToConnect(); // попытка коннекта
         if (isConnected) {
-            ObjectOutputStream objectOutputStream = clientSideHandler.getOutputStream();
-            objectOutputStream.writeObject(this); // отправка себя, чтобы потом сервер вызывал serverAction() у себя
-            objectOutputStream.flush();
+            ObjectOutputStream out = clientSideHandler.getOutputStream();
+            out.writeObject(this); // отправка себя, чтобы потом сервер вызывал serverAction() у себя
+            out.writeObject(this.client);
+            out.flush();
         }
     }
 
@@ -32,8 +39,9 @@ public class ClientConnect implements IMessage {
         try {
             Client client = serverSideHandler.readClient(); // Read object from input stream
             serverSideHandler.connectClient(client.getName()); // Connect (register) new client
-            new ServerTopics().serverAction(serverSideHandler); // Send all currently available topics
-        } catch (ClassNotFoundException ignored) {
+            new ServerTopics(serverSideHandler.getTopicSet()).serverAction(serverSideHandler); // Send all currently available topics
+        } catch (ClassNotFoundException ex) {
+            System.err.println("ClientConnect.serverAction(): Class Not Found Exception: " + ex.getMessage());
         }
     }
 }

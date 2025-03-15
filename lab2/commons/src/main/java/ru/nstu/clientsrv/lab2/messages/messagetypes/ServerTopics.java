@@ -18,13 +18,19 @@ import java.io.ObjectInputStream;
  * </ul>
  */
 public class ServerTopics implements IMessage {
+    private final TopicSet topics;
+
+    public ServerTopics(TopicSet topics) {
+        this.topics = topics;
+    }
+
     @Override
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
         IClientApp clientApp = clientSideHandler.getParent();
         ObjectInputStream in = clientSideHandler.getInputStream();
         try {
-            TopicSet list = (TopicSet) in.readObject(); // я трогал Topic, см. изменения
-            clientApp.showTopics(list.getTopics());
+            TopicSet set = (TopicSet) in.readObject(); // я трогал Topic, см. изменения
+            clientApp.showTopics(set.getTopics());
         } catch (ClassNotFoundException | IOException e) {
             e.printStackTrace();
         }
@@ -32,6 +38,6 @@ public class ServerTopics implements IMessage {
 
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
-        serverSideHandler.send(this, serverSideHandler.getTopicSet()); // Send TopicSet object
+        serverSideHandler.send(this, this.topics); // Send TopicSet object
     }
 }

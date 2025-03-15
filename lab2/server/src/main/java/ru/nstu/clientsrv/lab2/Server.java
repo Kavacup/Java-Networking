@@ -1,6 +1,7 @@
 package ru.nstu.clientsrv.lab2;
 
 import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
+import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.services.MessageService;
 import ru.nstu.clientsrv.lab2.services.StorageService;
 
@@ -20,6 +21,10 @@ public class Server {
         storage = new Storage();
         storageService = new StorageService(storage);
         messageService = new MessageService(storageService);
+
+        storageService.createTopic(new Topic("General"));
+        storageService.createTopic(new Topic("ru.nstu.romanov"));
+        storageService.createTopic(new Topic("ru.nstu.romanenko"));
 
         try {
             try {

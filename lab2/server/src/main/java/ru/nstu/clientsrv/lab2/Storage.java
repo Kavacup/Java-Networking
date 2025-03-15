@@ -107,10 +107,21 @@ public class Storage {
     }
 
     public Set<String> getAllClientsOfTopic(Topic topic) {
+        if (topic.equals(new Topic("General"))) {
+            return new HashSet<>(clients);
+        }
+
+        if (!topics.contains(topic)) {
+            return new HashSet<>();
+        }
+
         Set<String> result = new HashSet<>();
         synchronized (this) {
             for (short i = 0; i < topic.getLevel(); i++) {
-                result.addAll(topicToClientsMap.get(new Topic(topic.getLevelN((short) (i + 1)))));
+                var set = topicToClientsMap.get(new Topic(topic.getLevelN((short) (i + 1))));
+                if (set != null) {
+                    result.addAll(set);
+                }
             }
             return result;
         }

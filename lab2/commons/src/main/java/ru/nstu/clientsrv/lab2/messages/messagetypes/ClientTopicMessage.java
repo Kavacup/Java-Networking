@@ -28,9 +28,10 @@ public class ClientTopicMessage implements IMessage {
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
         boolean isConnected = clientSideHandler.tryToConnect();
         if (isConnected) {
-            ObjectOutputStream objectOutputStream = clientSideHandler.getOutputStream();
-            objectOutputStream.writeObject(this);
-            objectOutputStream.flush();
+            ObjectOutputStream out = clientSideHandler.getOutputStream();
+            out.writeObject(this);
+            out.writeObject(this.clientMessage);
+            out.flush();
         }
     }
 
@@ -39,7 +40,8 @@ public class ClientTopicMessage implements IMessage {
         try {
             ClientMessage message = serverSideHandler.readClientMessage(); // Read object from input stream
             serverSideHandler.registerNewMessage(message); // Register (publish) new message
-        } catch (ClassNotFoundException ignored) {
+        } catch (ClassNotFoundException ex) {
+            System.err.println("ClientTopicMessage.serverAction(): Class Not Found Exception: " + ex.getMessage());
         }
     }
 }
