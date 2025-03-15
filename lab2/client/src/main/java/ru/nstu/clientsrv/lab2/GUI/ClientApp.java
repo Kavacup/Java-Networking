@@ -69,7 +69,7 @@ public class ClientApp extends JFrame implements IClientApp {
         TopicsScrollPanel topicsScrollPanel = clientGUILeftPanel.getTopicsScrollPanel();
         topicsScrollPanel.getTopicsPanel().removeAll();
         for (Topic topic : topics) {
-            TopicRadioButton topicRadioButton = new TopicRadioButton(topic.toString());
+            TopicRadioButton topicRadioButton = new TopicRadioButton(topic.toString(), this);
             topicsScrollPanel.addTopic(topicRadioButton);
         }
         topicsScrollPanel.revalidate();
