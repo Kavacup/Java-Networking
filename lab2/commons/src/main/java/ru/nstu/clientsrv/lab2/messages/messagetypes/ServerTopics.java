@@ -2,7 +2,11 @@ package ru.nstu.clientsrv.lab2.messages.messagetypes;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
+import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientApp;
@@ -30,7 +34,9 @@ public class ServerTopics implements IMessage {
         ObjectInputStream in = clientSideHandler.getInputStream();
         try {
             TopicSet set = (TopicSet) in.readObject();
-            clientApp.showTopics(set.getTopics());
+            List<Topic> list = new ArrayList<>(set.getTopics());
+            Collections.sort(list);
+            clientApp.showTopics(list);
         } catch (ClassNotFoundException | IOException e) {
             e.printStackTrace();
         }
