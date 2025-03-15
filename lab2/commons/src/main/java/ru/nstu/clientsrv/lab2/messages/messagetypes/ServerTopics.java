@@ -3,16 +3,16 @@ package ru.nstu.clientsrv.lab2.messages.messagetypes;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 
-import ru.nstu.clientsrv.lab2.ClientSideHandler;
-import ru.nstu.clientsrv.lab2.GUI.ClientApp;
-import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
-import ru.nstu.clientsrv.lab2.messages.Message;
-import ru.nstu.clientsrv.lab2.messages.TopicList;
+import ru.nstu.clientsrv.lab2.messages.*;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IClientApp;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IServerSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 
-public class ServerTopics implements Message { // инициатор - сервер
+public class ServerTopics implements IMessage { // инициатор - сервер
     @Override
-    public void clientAction(ClientSideHandler clientSideHandler) throws IOException {
-        ClientApp clientApp = clientSideHandler.getParent();
+    public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
+        IClientApp clientApp = clientSideHandler.getParent();
         ObjectInputStream in = clientSideHandler.getInputStream();
         try {
             TopicList list = (TopicList) in.readObject(); // я трогал Topic, см. изменения
@@ -23,7 +23,7 @@ public class ServerTopics implements Message { // инициатор - серв�
     }
 
     @Override
-    public void serverAction(ServerSideHandler serverSideHandler) throws IOException { // сервер шлет этот объект
+    public void serverAction(IServerSideHandler serverSideHandler) throws IOException { // сервер шлет этот объект
 
     }
 }

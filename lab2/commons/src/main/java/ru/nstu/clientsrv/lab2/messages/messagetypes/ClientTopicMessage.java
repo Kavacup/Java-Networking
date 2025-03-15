@@ -3,12 +3,12 @@ package ru.nstu.clientsrv.lab2.messages.messagetypes;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 
-import ru.nstu.clientsrv.lab2.ClientSideHandler;
-import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
 import ru.nstu.clientsrv.lab2.messages.ClientMessage;
-import ru.nstu.clientsrv.lab2.messages.Message;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IServerSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 
-public class ClientTopicMessage implements Message {
+public class ClientTopicMessage implements IMessage {
     private final ClientMessage clientMessage; // класс сообщения в мессенджере, формируется по нажатию кнопки в
                                                // MessageSenderField
 
@@ -17,7 +17,7 @@ public class ClientTopicMessage implements Message {
     }
 
     @Override
-    public void clientAction(ClientSideHandler clientSideHandler) throws IOException {
+    public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
         boolean isConnected = clientSideHandler.tryToConnect();
         if (isConnected) {
             ObjectOutputStream objectOutputStream = clientSideHandler.getOutputStream();
@@ -27,7 +27,7 @@ public class ClientTopicMessage implements Message {
     }
 
     @Override
-    public void serverAction(ServerSideHandler serverSideHandler) throws IOException { // сервер принимает сообщение и
+    public void serverAction(IServerSideHandler serverSideHandler) throws IOException { // сервер принимает сообщение и
                                                                                        // как-то рассылает его другим
 
     }

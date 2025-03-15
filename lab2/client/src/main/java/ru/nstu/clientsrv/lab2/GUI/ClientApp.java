@@ -14,12 +14,14 @@ import javax.swing.JPanel;
 import ru.nstu.clientsrv.lab2.ClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.Topic;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IClientApp;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientDisconnect;
 
-public class ClientApp extends JFrame {
+public class ClientApp extends JFrame implements IClientApp {
     private final ClientGUILeftPanel clientGUILeftPanel;
     private final ClientGUIRightPanel clientGUIRightPanel;
-    private ClientSideHandler clientSideHandler;
+    private IClientSideHandler clientSideHandler;
     private final LinkedList<ClientMessage> shownMessages; // implements queue
     private final int maxMessagesAmount = 5;
 
@@ -61,6 +63,7 @@ public class ClientApp extends JFrame {
         }
     }
 
+    @Override
     public void showTopics(Collection<Topic> topics) { // received from server once?
         TopicsScrollPanel topicsScrollPanel = clientGUILeftPanel.getTopicsScrollPanel();
         topicsScrollPanel.getTopicsPanel().removeAll();
@@ -76,6 +79,7 @@ public class ClientApp extends JFrame {
         return clientMessage;
     }
 
+    @Override
     public void receiveMessage(ClientMessage clientMessage) {
         int currentSize = shownMessages.size();
         if (currentSize == maxMessagesAmount) {
@@ -107,11 +111,11 @@ public class ClientApp extends JFrame {
         return clientGUIRightPanel;
     }
 
-    public void setClientHandler(ClientSideHandler clientSideHandler) {
+    public void setClientHandler(IClientSideHandler clientSideHandler) {
         this.clientSideHandler = clientSideHandler;
     }
 
-    public ClientSideHandler getClientSideHandler() {
+    public IClientSideHandler getClientSideHandler() {
         return clientSideHandler;
     }
 }

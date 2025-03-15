@@ -45,6 +45,7 @@ public class Topic implements Serializable {
             level += 1;
     }
 
+    @Override
     public String toString() {
         String topicString = new String();
         if (level >= 1)

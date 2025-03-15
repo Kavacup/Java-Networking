@@ -3,13 +3,13 @@ package ru.nstu.clientsrv.lab2.messages.messagetypes;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 
-import ru.nstu.clientsrv.lab2.ClientSideHandler;
-import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
-import ru.nstu.clientsrv.lab2.messages.Message;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IServerSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 
-public class ClientConnect implements Message { // Инициатор - клиент
+public class ClientConnect implements IMessage { // Инициатор - клиент
     @Override
-    public void clientAction(ClientSideHandler clientSideHandler) throws IOException {
+    public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
         boolean isConnected = clientSideHandler.tryToConnect(); // попытка коннекта
         if (isConnected) {
             ObjectOutputStream objectOutputStream = clientSideHandler.getOutputStream();
@@ -19,7 +19,7 @@ public class ClientConnect implements Message { // Инициатор - клие
     }
 
     @Override
-    public void serverAction(ServerSideHandler serverSideHandler) throws IOException { // сервер реагирует на нового,
+    public void serverAction(IServerSideHandler serverSideHandler) throws IOException { // сервер реагирует на нового,
                                                                                        // поток там делает хз
 
     }

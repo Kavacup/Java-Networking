@@ -6,10 +6,12 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 
 import ru.nstu.clientsrv.lab2.GUI.ClientApp;
-import ru.nstu.clientsrv.lab2.messages.Message;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IClientApp;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientConnect;
 
-public class ClientSideHandler implements Runnable {
+public class ClientSideHandler implements Runnable, IClientSideHandler {
     private Socket socket;
     private ObjectOutputStream out;
     private ObjectInputStream in;
@@ -41,7 +43,7 @@ public class ClientSideHandler implements Runnable {
 
         while (shouldRun) {
             try {
-                Message serverMessage = (Message) in.readObject();
+                IMessage serverMessage = (IMessage) in.readObject();
                 serverMessage.clientAction(this);
             } catch (IOException | ClassNotFoundException e) {
                 e.printStackTrace();
@@ -75,14 +77,17 @@ public class ClientSideHandler implements Runnable {
         }
     }
 
-    public ClientApp getParent() {
+    @Override
+    public IClientApp getParent() {
         return parent;
     }
 
+    @Override
     public ObjectOutputStream getOutputStream() {
         return out;
     }
 
+    @Override
     public ObjectInputStream getInputStream() {
         return in;
     }
@@ -91,6 +96,7 @@ public class ClientSideHandler implements Runnable {
         return isConnected;
     }
 
+    @Override
     public void setShouldRun(boolean shouldRun) {
         this.shouldRun = shouldRun;
     }
@@ -107,6 +113,7 @@ public class ClientSideHandler implements Runnable {
         return port;
     }
 
+    @Override
     public boolean tryToConnect() {
         if (!isConnected)
             isConnected = connectToServer(getHost(), getPort());
