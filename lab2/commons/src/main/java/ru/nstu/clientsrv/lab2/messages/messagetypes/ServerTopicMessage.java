@@ -1,13 +1,21 @@
 package ru.nstu.clientsrv.lab2.messages.messagetypes;
 
-import java.io.IOException;
-
 import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientApp;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 
+import java.io.IOException;
+
+/**
+ * <h1> Server -> Client </h1>
+ * <h3> Server writes: </h3>
+ * <ul>
+ *     <li>ServerTopicMessage</li>
+ *     <li>ClientMessage</li>
+ * </ul>
+ */
 public class ServerTopicMessage implements IMessage { // инициатор - сервер
     private final ClientMessage clientMessage; // новое сообщение от сервера, мб лучше слать коллекции, но пока так
 
@@ -22,8 +30,7 @@ public class ServerTopicMessage implements IMessage { // инициатор - с
     }
 
     @Override
-    public void serverAction(IServerSideHandler serverSideHandler) throws IOException { // сервер сделает свои вещи и
-                                                                                       // отправит этот объект клиенту
-
+    public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
+        serverSideHandler.send(this, this.clientMessage); // Send new message
     }
 }

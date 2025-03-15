@@ -1,7 +1,6 @@
 package ru.nstu.clientsrv.lab2.handlers;
 
-import ru.nstu.clientsrv.lab2.messages.Message;
-import ru.nstu.clientsrv.lab2.messages.MessageType;
+import ru.nstu.clientsrv.lab2.messages.messagetypes.ServerTopicMessage;
 import ru.nstu.clientsrv.lab2.services.MessageService;
 
 import java.io.IOException;
@@ -40,8 +39,7 @@ public class MessageHandler implements Runnable {
                 var out = clients.get(client);
                 synchronized (out) {
                     try {
-                        out.writeObject(MessageType.MESSAGE);
-                        out.writeObject(message);
+                        new ServerTopicMessage(message).serverAction(out);
                     } catch (IOException e) {
                         System.err.println("Failed to send message to client: " + client);
                     }

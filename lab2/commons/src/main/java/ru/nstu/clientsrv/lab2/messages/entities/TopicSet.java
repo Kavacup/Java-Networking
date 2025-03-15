@@ -1,17 +1,17 @@
 package ru.nstu.clientsrv.lab2.messages.entities;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
-public class TopicList implements Serializable {
-    private final List<Topic> topics;
+public class TopicSet implements Serializable {
+    private final Set<Topic> topics;
 
-    public TopicList() {
-        this.topics = new ArrayList<>();
+    public TopicSet() {
+        this.topics = new HashSet<>();
     }
 
-    public TopicList(List<Topic> topics) {
+    public TopicSet(Set<Topic> topics) {
         this.topics = topics;
     }
 
@@ -23,7 +23,7 @@ public class TopicList implements Serializable {
         this.topics.remove(topic);
     }
 
-    public List<Topic> getTopics() {
+    public Set<Topic> getTopics() {
         return topics;
     }
 }

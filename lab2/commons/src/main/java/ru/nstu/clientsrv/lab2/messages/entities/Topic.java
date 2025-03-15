@@ -45,8 +45,7 @@ public class Topic implements Serializable {
             level += 1;
     }
 
-    @Override
-    public String toString() {
+    public String getLevelN(short level) {
         String topicString = new String();
         if (level >= 1)
             topicString += level1;
@@ -55,6 +54,11 @@ public class Topic implements Serializable {
         if (level == 3)
             topicString += "." + level3;
         return topicString;
+    }
+
+    @Override
+    public String toString() {
+        return getLevelN(level);
     }
 
     @Override

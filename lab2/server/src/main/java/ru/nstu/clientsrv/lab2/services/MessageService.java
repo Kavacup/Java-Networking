@@ -1,31 +1,30 @@
 package ru.nstu.clientsrv.lab2.services;
 
-import ru.nstu.clientsrv.lab2.Storage;
 import ru.nstu.clientsrv.lab2.handlers.MessageHandler;
-import ru.nstu.clientsrv.lab2.messages.Message;
-import ru.nstu.clientsrv.lab2.messages.Topic;
+import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
+import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 
-import java.io.ObjectOutputStream;
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
 
 public class MessageService {
-    private final Storage storage;
-    private final TopicService topicService;
-    private final Map<String, ObjectOutputStream> clients;
-    private volatile Message lastMessage = null;
+    private final StorageService storageService;
+    private final Map<String, ServerSideHandler> clients;
+    private volatile ClientMessage lastMessage;
 
-    public MessageService(Storage storage,
-                          TopicService topicService) {
-        this.storage = storage;
-        this.topicService = topicService;
+
+    public MessageService(StorageService storageService) {
+        this.storageService = storageService;
         this.clients = new HashMap<>();
         var messageHandler = new Thread(new MessageHandler(this));
         messageHandler.start();
     }
 
-    public void registerClient(String name, ObjectOutputStream out) {
+    public void registerClient(String name, ServerSideHandler serverSideHandler) {
         synchronized (clients) {
-            clients.put(name, out);
+            clients.put(name, serverSideHandler);
         }
     }
 
@@ -35,7 +34,7 @@ public class MessageService {
         }
     }
 
-    public void newMessage(Message message) {
+    public void newMessage(ClientMessage message) {
         synchronized (this) {
             lastMessage = message;
             this.notify();
@@ -43,16 +42,16 @@ public class MessageService {
     }
 
     public Set<String> getAllRecipients(Topic topic) {
-        return storage.getAllClientsOfTopic(topic);
+        return storageService.getAllClientsOfTopic(topic);
     }
 
-    public Map<String, ObjectOutputStream> getClients() {
+    public Map<String, ServerSideHandler> getClients() {
         synchronized (clients) {
             return clients;
         }
     }
 
-    public Message getLastMessage() {
+    public ClientMessage getLastMessage() {
         return lastMessage;
     }
 

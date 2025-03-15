@@ -1,16 +1,24 @@
 package ru.nstu.clientsrv.lab2.messages.messagetypes;
 
+import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
+import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
+import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
+
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 
-import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
-import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
-import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
-import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
-
+/**
+ * <h1> Client -> Server </h1>
+ * <h3> Client writes: </h3>
+ * <ul>
+ *     <li>ClientTopicMessage</li>
+ *     <li>ClientMessage</li>
+ * </ul>
+ */
 public class ClientTopicMessage implements IMessage {
     private final ClientMessage clientMessage; // класс сообщения в мессенджере, формируется по нажатию кнопки в
-                                               // MessageSenderField
+    // MessageSenderField
 
     public ClientTopicMessage(ClientMessage clientMessage) {
         this.clientMessage = clientMessage;
@@ -27,8 +35,11 @@ public class ClientTopicMessage implements IMessage {
     }
 
     @Override
-    public void serverAction(IServerSideHandler serverSideHandler) throws IOException { // сервер принимает сообщение и
-                                                                                       // как-то рассылает его другим
-
+    public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
+        try {
+            ClientMessage message = serverSideHandler.readClientMessage(); // Read object from input stream
+            serverSideHandler.registerNewMessage(message); // Register (publish) new message
+        } catch (ClassNotFoundException ignored) {
+        }
     }
 }

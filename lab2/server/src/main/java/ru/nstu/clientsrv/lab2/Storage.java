@@ -1,93 +1,73 @@
 package ru.nstu.clientsrv.lab2;
 
-import java.util.ArrayList;
+import ru.nstu.clientsrv.lab2.messages.entities.Topic;
+
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import ru.nstu.clientsrv.lab2.messages.Topic;
-
 public class Storage {
-    private final List<String> clientList; // Active clients
-    private final List<Topic> topics; // Existing topics
-    private final Map<String, List<Topic>> clientToTopicsMap; // Client -> Topics (All topics of given client)
-    private final Map<Topic, List<String>> topicToClientsMap; // Topic -> Clients (All clients with given topic)
-
-    public Map<Topic, List<String>> getTopicToClientsMap() {
-        return topicToClientsMap;
-    }
+    private final Set<String> clients; // Active clients
+    private final Set<Topic> topics; // Existing topics
+    private final Map<String, Set<Topic>> clientToTopicsMap; // Client -> Topics (All topics of given client)
+    private final Map<Topic, Set<String>> topicToClientsMap; // Topic -> Clients (All clients with given topic)
 
     public Storage() {
-        this.clientList = new ArrayList<>();
-        this.topics = new ArrayList<>();
+        this.clients = new HashSet<>();
+        this.topics = new HashSet<>();
         this.clientToTopicsMap = new HashMap<>();
         this.topicToClientsMap = new HashMap<>();
     }
 
     public boolean addClient(String client) {
-        synchronized (clientList) {
-            if (clientList.contains(client))
+        synchronized (this) {
+            if (clients.contains(client)) {
                 return false;
+            }
 
-            clientList.add(client);
+            clients.add(client);
+            clientToTopicsMap.put(client, new HashSet<>());
         }
 
         return true;
     }
 
     public boolean removeClient(String client) {
-        synchronized (clientList) {
-            if (!clientList.contains(client))
+        synchronized (this) {
+            if (!clients.contains(client)) {
                 return false;
+            }
 
-            clientList.remove(client);
-        }
+            clients.remove(client);
 
-        return true;
-    }
-
-    public boolean subTopic(String client, Topic topic) {
-        synchronized (topics) {
-            if (!topics.contains(topic) || !clientList.contains(client))
-                return false;
-
-            clientToTopicsMap.get(client).add(topic);
-            topicToClientsMap.get(topic).add(client);
-        }
-
-        return true;
-    }
-
-    public boolean unsubTopic(String client, Topic topic) {
-        synchronized (topics) {
-            if (!topics.contains(topic) || !clientList.contains(client))
-                return false;
-
-            clientToTopicsMap.get(client).remove(topic);
-            topicToClientsMap.get(topic).remove(client);
+            for (var topic : clientToTopicsMap.get(client)) {
+                topicToClientsMap.get(topic).remove(client);
+            }
+            clientToTopicsMap.remove(client);
         }
 
         return true;
     }
 
     public boolean createTopic(Topic topic) {
-        synchronized (topics) {
-            if (topics.contains(topic))
+        synchronized (this) {
+            if (topics.contains(topic)) {
                 return false;
+            }
 
             topics.add(topic);
-            topicToClientsMap.put(topic, new ArrayList<>());
+            topicToClientsMap.put(topic, new HashSet<>());
         }
 
         return true;
     }
 
     public boolean deleteTopic(Topic topic) {
-        synchronized (topics) {
-            if (!topics.contains(topic))
+        synchronized (this) {
+            if (!topics.contains(topic)) {
                 return false;
+            }
 
             topics.remove(topic);
 
@@ -100,15 +80,45 @@ public class Storage {
         return true;
     }
 
+    public boolean subTopic(String client, Topic topic) {
+        synchronized (this) {
+            if (!topics.contains(topic) || !clients.contains(client)) {
+                return false;
+            }
+
+            clientToTopicsMap.get(client).add(topic);
+            topicToClientsMap.get(topic).add(client);
+        }
+
+        return true;
+    }
+
+    public boolean unsubTopic(String client, Topic topic) {
+        synchronized (this) {
+            if (!topics.contains(topic) || !clients.contains(client)) {
+                return false;
+            }
+
+            clientToTopicsMap.get(client).remove(topic);
+            topicToClientsMap.get(topic).remove(client);
+        }
+
+        return true;
+    }
+
     public Set<String> getAllClientsOfTopic(Topic topic) {
-        synchronized (topics) {
-            return new HashSet<>(topicToClientsMap.get(topic));
+        Set<String> result = new HashSet<>();
+        synchronized (this) {
+            for (short i = 0; i < topic.getLevel(); i++) {
+                result.addAll(topicToClientsMap.get(new Topic(topic.getLevelN((short) (i + 1)))));
+            }
+            return result;
         }
     }
 
-    public List<Topic> getTopics() {
-        synchronized (topics) {
-            return new ArrayList<>(topics);
+    public Set<Topic> getTopics() {
+        synchronized (this) {
+            return new HashSet<>(topics);
         }
     }
 }
