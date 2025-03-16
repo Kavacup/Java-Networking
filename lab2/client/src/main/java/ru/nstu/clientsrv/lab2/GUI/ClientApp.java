@@ -62,6 +62,8 @@ public class ClientApp extends JFrame implements IClientApp {
             TopicMessage topicMessage = new TopicMessage(message);
             inboxPanel.add(topicMessage);
         }
+        inboxPanel.revalidate();
+        inboxPanel.repaint();
     }
 
     @Override
