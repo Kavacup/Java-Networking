@@ -81,7 +81,7 @@ public class TopicMessage extends JPanel {
 
     String formatDate(Date date) {
         java.text.SimpleDateFormat formatter = new java.text.SimpleDateFormat("HH:mm:ss");
-        formatter.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+        formatter.setTimeZone(java.util.TimeZone.getDefault());
         return formatter.format(date);
     }
 }
