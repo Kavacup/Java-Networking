@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Set;
 
 import ru.nstu.clientsrv.lab2.messages.entities.Client;
-import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 
 public class Storage {

@@ -31,8 +31,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
             Socket clientSocket,
             StorageService storageService,
             MessageService messageService,
-            TopicService topicService
-    ) {
+            TopicService topicService) {
         this.clientSocket = clientSocket;
         this.storageService = storageService;
         this.messageService = messageService;
@@ -48,7 +47,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
                 while (!shouldExit) {
                     IMessage message = (IMessage) in.readObject();
-//                    System.out.println("New message! Type = " + message.getClass());
+                    // System.out.println("New message! Type = " + message.getClass());
                     message.serverAction(this);
                 }
             } catch (ClassNotFoundException e) {
@@ -76,7 +75,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void connectClient(String name) {
-        client = new Client(name, (int) (Math.random() * 10000));
+        client = new Client(name, UIDGenerator.getUID());
         System.out.println("New client name: " + name + ". ID = " + client.getId());
         if (!storageService.addClient(client)) {
             System.err.println("Client connection failed");
@@ -170,5 +169,13 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     @Override
     public TopicSet getTopicSet() {
         return new TopicSet(storageService.getTopics());
+    }
+
+    private abstract class UIDGenerator {
+        private static int uid = 0;
+
+        public static int getUID() {
+            return uid++;
+        }
     }
 }
