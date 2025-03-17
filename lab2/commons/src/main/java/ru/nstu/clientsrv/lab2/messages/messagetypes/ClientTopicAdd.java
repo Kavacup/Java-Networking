@@ -1,11 +1,12 @@
 package ru.nstu.clientsrv.lab2.messages.messagetypes;
 
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
-
-import java.io.IOException;
 
 /**
  * <h1>Client -> Server</h1>
@@ -16,9 +17,21 @@ import java.io.IOException;
  * </ul>
  */
 public class ClientTopicAdd implements IMessage {
+    private final Topic messageTopic;
+
+    public ClientTopicAdd(Topic messageTopic) {
+        this.messageTopic = messageTopic;
+    }
+
     @Override
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
-
+        boolean isConnected = clientSideHandler.tryToConnect();
+        if (isConnected) {
+            ObjectOutputStream out = clientSideHandler.getOutputStream();
+            out.writeObject(this);
+            out.writeObject(this.messageTopic);
+            out.flush();
+        }
     }
 
     @Override
@@ -31,5 +44,9 @@ public class ClientTopicAdd implements IMessage {
         } catch (ClassNotFoundException ex) {
             System.err.println("ClientTopicAdd.serverAction(): Class Not Found Exception: " + ex.getMessage());
         }
+    }
+
+    public Topic getMessageTopic() {
+        return messageTopic;
     }
 }
