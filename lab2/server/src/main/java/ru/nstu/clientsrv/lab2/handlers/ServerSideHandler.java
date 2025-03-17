@@ -58,7 +58,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
                 if (out != null)
                     out.close();
                 if (client != null) {
-                    System.err.println("Client disconnected: " + client);
+                    System.err.println("Client disconnected: " + client.getName());
                     storageService.removeClient(client);
                     messageService.removeClient(client);
                     topicService.removeClient(client);
