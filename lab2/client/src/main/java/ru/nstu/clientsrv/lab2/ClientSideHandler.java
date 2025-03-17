@@ -44,6 +44,23 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
                 }
             }
         }
+        initConnection();
+
+        while (shouldRun) {
+            try {
+                IMessage serverMessage = (IMessage) in.readObject();
+                serverMessage.clientAction(this);
+            } catch (ClassNotFoundException e) {
+                e.printStackTrace();
+            } catch (IOException e) {
+                isConnected = false;
+                initConnection(); // server died
+            }
+        }
+        disconnectFromServer();
+    }
+
+    private void initConnection() {
         while (!tryToConnect()) {
             synchronized (this) {
                 try {
@@ -53,25 +70,12 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
                 }
             }
         }
-
         ClientConnect initMessage = new ClientConnect(new Client(parent.getUsername()));
         try {
             initMessage.clientAction(this);
         } catch (IOException e) {
             e.printStackTrace();
         }
-
-        while (shouldRun) {
-            try {
-                IMessage serverMessage = (IMessage) in.readObject();
-                serverMessage.clientAction(this);
-            } catch (ClassNotFoundException e) {
-                e.printStackTrace();
-            } catch (IOException e) {
-                shouldRun = false;
-            }
-        }
-        disconnectFromServer();
     }
 
     private boolean connectToServer(String host, int port) {
