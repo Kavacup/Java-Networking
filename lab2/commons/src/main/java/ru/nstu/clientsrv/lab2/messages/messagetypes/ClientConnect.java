@@ -25,7 +25,7 @@ public class ClientConnect implements IMessage {
 
     @Override
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
-        boolean isConnected = clientSideHandler.tryToConnect();
+        boolean isConnected = clientSideHandler.isConnected();
         if (isConnected) {
             ObjectOutputStream out = clientSideHandler.getOutputStream();
             out.writeObject(this);

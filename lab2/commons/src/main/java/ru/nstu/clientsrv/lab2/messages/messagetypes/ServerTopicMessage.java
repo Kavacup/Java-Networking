@@ -26,13 +26,16 @@ public class ServerTopicMessage implements IMessage {
 
     @Override
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
-        IClientApp clientApp = clientSideHandler.getParent();
-        ObjectInputStream in = clientSideHandler.getInputStream();
-        try {
-            ClientMessage message = (ClientMessage) in.readObject();
-            clientApp.receiveMessage(message);
-        } catch (ClassNotFoundException | IOException e) {
-            e.printStackTrace();
+        boolean isConnected = clientSideHandler.isConnected();
+        if (isConnected) {
+            IClientApp clientApp = clientSideHandler.getParent();
+            ObjectInputStream in = clientSideHandler.getInputStream();
+            try {
+                ClientMessage message = (ClientMessage) in.readObject();
+                clientApp.receiveMessage(message);
+            } catch (ClassNotFoundException | IOException e) {
+                e.printStackTrace();
+            }
         }
     }
 

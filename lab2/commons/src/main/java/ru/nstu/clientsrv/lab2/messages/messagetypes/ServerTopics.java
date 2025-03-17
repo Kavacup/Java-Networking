@@ -30,15 +30,18 @@ public class ServerTopics implements IMessage {
 
     @Override
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
-        IClientApp clientApp = clientSideHandler.getParent();
-        ObjectInputStream in = clientSideHandler.getInputStream();
-        try {
-            TopicSet set = (TopicSet) in.readObject();
-            List<Topic> list = new ArrayList<>(set.getTopics());
-            Collections.sort(list);
-            clientApp.showTopics(list);
-        } catch (ClassNotFoundException | IOException e) {
-            e.printStackTrace();
+        boolean isConnected = clientSideHandler.isConnected();
+        if (isConnected) {
+            IClientApp clientApp = clientSideHandler.getParent();
+            ObjectInputStream in = clientSideHandler.getInputStream();
+            try {
+                TopicSet set = (TopicSet) in.readObject();
+                List<Topic> list = new ArrayList<>(set.getTopics());
+                Collections.sort(list);
+                clientApp.showTopics(list);
+            } catch (ClassNotFoundException | IOException e) {
+                e.printStackTrace();
+            }
         }
     }
 

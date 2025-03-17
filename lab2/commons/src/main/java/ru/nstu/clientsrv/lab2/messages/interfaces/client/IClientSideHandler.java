@@ -6,6 +6,8 @@ import java.io.ObjectOutputStream;
 public interface IClientSideHandler {
     public boolean tryToConnect();
 
+    public boolean isConnected();
+
     public ObjectInputStream getInputStream();
 
     public ObjectOutputStream getOutputStream();
