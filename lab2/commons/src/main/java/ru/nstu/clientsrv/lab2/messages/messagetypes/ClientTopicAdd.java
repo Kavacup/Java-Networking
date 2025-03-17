@@ -25,7 +25,9 @@ public class ClientTopicAdd implements IMessage {
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
         try {
             Topic topic = serverSideHandler.readTopic(); // Read object from input stream
-            serverSideHandler.addTopic(topic); // Add topic
+            if (serverSideHandler.addTopic(topic)) { // Add topic
+                serverSideHandler.registerNewTopic(topic);
+            }
         } catch (ClassNotFoundException ex) {
             System.err.println("ClientTopicAdd.serverAction(): Class Not Found Exception: " + ex.getMessage());
         }

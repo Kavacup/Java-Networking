@@ -6,7 +6,6 @@ import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
-import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientDisconnect;
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ServerDisconnect;
 import ru.nstu.clientsrv.lab2.services.MessageService;
 import ru.nstu.clientsrv.lab2.services.StorageService;
@@ -113,6 +112,15 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     }
 
     @Override
+    public boolean addTopic(Topic topic) {
+        if (topic.getLevel() == 0) {
+            System.err.println("Received invalid topic!");
+            return false;
+        }
+        return storageService.addTopic(topic);
+    }
+
+    @Override
     public void subTopic(Topic topic) {
         if (topic.getLevel() == 0) {
             System.err.println("Received invalid topic!");
@@ -140,6 +148,11 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
             return;
         }
         messageService.newMessage(message);
+    }
+
+    @Override
+    public void registerNewTopic(Topic topic) {
+        //
     }
 
     @Override

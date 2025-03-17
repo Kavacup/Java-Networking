@@ -50,7 +50,7 @@ public class Storage {
         return true;
     }
 
-    public boolean createTopic(Topic topic) {
+    public boolean addTopic(Topic topic) {
         synchronized (this) {
             if (topics.contains(topic)) {
                 return false;
@@ -63,7 +63,7 @@ public class Storage {
         return true;
     }
 
-    public boolean deleteTopic(Topic topic) {
+    public boolean removeTopic(Topic topic) {
         synchronized (this) {
             if (!topics.contains(topic)) {
                 return false;

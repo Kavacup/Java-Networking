@@ -49,14 +49,14 @@ public abstract class Server {
     }
 
     private static void fillTopics() {
-        storageService.createTopic(new Topic("General"));
-        storageService.createTopic(new Topic("ru"));
-        storageService.createTopic(new Topic("ru.nsmu"));
-        storageService.createTopic(new Topic("ru.nsmu.vorobyova"));
-        storageService.createTopic(new Topic("ru.nsmu.zhukovsky"));
-        storageService.createTopic(new Topic("ru.nsmu.mashak"));
-        storageService.createTopic(new Topic("ru.nstu"));
-        storageService.createTopic(new Topic("ru.nstu.romanov"));
-        storageService.createTopic(new Topic("ru.nstu.romanenko"));
+        storageService.addTopic(new Topic("General"));
+        storageService.addTopic(new Topic("ru"));
+        storageService.addTopic(new Topic("ru.nsmu"));
+        storageService.addTopic(new Topic("ru.nsmu.vorobyova"));
+        storageService.addTopic(new Topic("ru.nsmu.zhukovsky"));
+        storageService.addTopic(new Topic("ru.nsmu.mashak"));
+        storageService.addTopic(new Topic("ru.nstu"));
+        storageService.addTopic(new Topic("ru.nstu.romanov"));
+        storageService.addTopic(new Topic("ru.nstu.romanenko"));
     }
 }

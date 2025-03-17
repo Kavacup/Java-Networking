@@ -20,12 +20,12 @@ public class StorageService {
         return storage.removeClient(client);
     }
 
-    public boolean createTopic(Topic topic) {
-        return storage.createTopic(topic);
+    public boolean addTopic(Topic topic) {
+        return storage.addTopic(topic);
     }
 
-    public boolean deleteTopic(Topic topic) {
-        return storage.deleteTopic(topic);
+    public boolean removeTopic(Topic topic) {
+        return storage.removeTopic(topic);
     }
 
     public boolean subTopic(String client, Topic topic) {

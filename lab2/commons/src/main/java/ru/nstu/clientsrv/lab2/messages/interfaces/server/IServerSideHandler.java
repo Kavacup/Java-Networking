@@ -22,13 +22,15 @@ public interface IServerSideHandler {
 
     public Topic readTopic() throws IOException, ClassNotFoundException;
 
-    public void addTopic(Topic topic);
+    public boolean addTopic(Topic topic);
 
     public void subTopic(Topic topic);
 
     public void unsubTopic(Topic topic);
 
     public void registerNewMessage(ClientMessage message);
+
+    public void registerNewTopic(Topic topic);
 
     public TopicSet getTopicSet();
 }
