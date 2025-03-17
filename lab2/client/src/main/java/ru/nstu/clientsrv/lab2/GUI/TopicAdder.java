@@ -58,8 +58,7 @@ public class TopicAdder extends JPanel {
         field.addKeyListener(new KeyListener() {
             @Override
             public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_PERIOD)
-                    e.consume();
+
             }
 
             @Override
@@ -69,6 +68,8 @@ public class TopicAdder extends JPanel {
 
             @Override
             public void keyTyped(KeyEvent e) {
+                if (e.getKeyChar() == KeyEvent.VK_PERIOD)
+                    e.consume();
             }
         });
 
@@ -90,9 +91,11 @@ public class TopicAdder extends JPanel {
         String topicC = ccc.getText();
         if (topicA.isEmpty())
             return;
-        if (topicB.isEmpty())
+        if (topicB.isEmpty()) {
             topicB = null;
-        if (topicC.isEmpty())
+            topicC = null;
+        }
+        if (topicC != null && topicC.isEmpty())
             topicC = null;
         Topic topic = new Topic(topicA, topicB, topicC);
 
