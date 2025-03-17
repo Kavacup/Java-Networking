@@ -35,10 +35,19 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
     @Override
     public void run() {
-        while (!tryToConnect() || parent.getUsername().equals("Anonymous")) {
+        while (parent.getUsername().equals("Anonymous")) {
             synchronized (this) {
                 try {
                     this.wait();
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        while (!tryToConnect()) {
+            synchronized (this) {
+                try {
+                    this.wait(5000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
@@ -56,8 +65,10 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
             try {
                 IMessage serverMessage = (IMessage) in.readObject();
                 serverMessage.clientAction(this);
-            } catch (IOException | ClassNotFoundException e) {
+            } catch (ClassNotFoundException e) {
                 e.printStackTrace();
+            } catch (IOException e) {
+                shouldRun = false;
             }
         }
         disconnectFromServer();
