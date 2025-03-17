@@ -43,4 +43,8 @@ public class StorageService {
     public Set<Topic> getTopics() {
         return storage.getTopics();
     }
+
+    public Set<String> getAllClients() {
+        return storage.getAllClients();
+    }
 }

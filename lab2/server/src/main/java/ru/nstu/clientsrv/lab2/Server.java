@@ -8,12 +8,14 @@ import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.services.MessageService;
 import ru.nstu.clientsrv.lab2.services.StorageService;
+import ru.nstu.clientsrv.lab2.services.TopicService;
 
 public abstract class Server {
     private static ServerSocket server;
     private static Storage storage;
     private static StorageService storageService;
     private static MessageService messageService;
+    private static TopicService topicService;
 
     public static void main(String[] args) {
         System.out.println("Starting server");
@@ -21,6 +23,7 @@ public abstract class Server {
         storage = new Storage();
         storageService = new StorageService(storage);
         messageService = new MessageService(storageService);
+        topicService = new TopicService(storageService);
 
         fillTopics();
 
@@ -37,7 +40,8 @@ public abstract class Server {
                     new Thread(new ServerSideHandler(
                             clientSocket,
                             storageService,
-                            messageService)).start();
+                            messageService,
+                            topicService)).start();
                 }
             } finally {
                 server.close();

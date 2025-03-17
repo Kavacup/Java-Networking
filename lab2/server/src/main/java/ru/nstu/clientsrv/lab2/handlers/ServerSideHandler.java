@@ -9,6 +9,7 @@ import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ServerDisconnect;
 import ru.nstu.clientsrv.lab2.services.MessageService;
 import ru.nstu.clientsrv.lab2.services.StorageService;
+import ru.nstu.clientsrv.lab2.services.TopicService;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -20,6 +21,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     private final Socket clientSocket;
     private final StorageService storageService;
     private final MessageService messageService;
+    private final TopicService topicService;
     private ObjectInputStream in;
     private ObjectOutputStream out;
     private String client;
@@ -28,10 +30,13 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     public ServerSideHandler(
             Socket clientSocket,
             StorageService storageService,
-            MessageService messageService) {
+            MessageService messageService,
+            TopicService topicService
+    ) {
         this.clientSocket = clientSocket;
         this.storageService = storageService;
         this.messageService = messageService;
+        this.topicService = topicService;
     }
 
     @Override
@@ -152,7 +157,11 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void registerNewTopic(Topic topic) {
-        //
+        if (topic.getLevel() == 0) {
+            System.err.println("Received invalid topic!");
+            return;
+        }
+        topicService.sendTopics();
     }
 
     @Override

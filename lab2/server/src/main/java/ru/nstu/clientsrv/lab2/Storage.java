@@ -132,4 +132,10 @@ public class Storage {
             return new HashSet<>(topics);
         }
     }
+
+    public Set<String> getAllClients() {
+        synchronized (this) {
+            return new HashSet<>(clients);
+        }
+    }
 }
