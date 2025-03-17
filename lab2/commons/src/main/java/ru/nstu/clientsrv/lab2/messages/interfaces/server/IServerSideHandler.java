@@ -22,6 +22,8 @@ public interface IServerSideHandler {
 
     public Topic readTopic() throws IOException, ClassNotFoundException;
 
+    public void addTopic(Topic topic);
+
     public void subTopic(Topic topic);
 
     public void unsubTopic(Topic topic);
