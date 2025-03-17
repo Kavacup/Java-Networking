@@ -1,6 +1,7 @@
 package ru.nstu.clientsrv.lab2.services;
 
 import ru.nstu.clientsrv.lab2.Storage;
+import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 
 import java.util.Set;
@@ -12,11 +13,11 @@ public class StorageService {
         this.storage = storage;
     }
 
-    public boolean addClient(String client) {
+    public boolean addClient(Client client) {
         return storage.addClient(client);
     }
 
-    public boolean removeClient(String client) {
+    public boolean removeClient(Client client) {
         return storage.removeClient(client);
     }
 
@@ -28,15 +29,15 @@ public class StorageService {
         return storage.removeTopic(topic);
     }
 
-    public boolean subTopic(String client, Topic topic) {
+    public boolean subTopic(Client client, Topic topic) {
         return storage.subTopic(client, topic);
     }
 
-    public boolean unsubTopic(String client, Topic topic) {
+    public boolean unsubTopic(Client client, Topic topic) {
         return storage.unsubTopic(client, topic);
     }
 
-    public Set<String> getAllClientsOfTopic(Topic topic) {
+    public Set<Client> getAllClientsOfTopic(Topic topic) {
         return storage.getAllClientsOfTopic(topic);
     }
 
@@ -44,7 +45,7 @@ public class StorageService {
         return storage.getTopics();
     }
 
-    public Set<String> getAllClients() {
+    public Set<Client> getAllClients() {
         return storage.getAllClients();
     }
 }

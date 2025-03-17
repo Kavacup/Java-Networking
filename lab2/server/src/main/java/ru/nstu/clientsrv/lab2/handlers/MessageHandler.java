@@ -36,13 +36,12 @@ public class MessageHandler implements Runnable {
 
         synchronized (clients) {
             for (var client : messageService.getAllRecipients(message.getTopic())) {
-                System.out.println("Sending to: " + client);
                 var out = clients.get(client);
                 synchronized (out) {
                     try {
                         new ServerTopicMessage(message).serverAction(out);
                     } catch (IOException e) {
-                        System.err.println("Failed to send message to client: " + client);
+                        System.err.println("Failed to send message to client: " + client.getName());
                     }
                 }
             }

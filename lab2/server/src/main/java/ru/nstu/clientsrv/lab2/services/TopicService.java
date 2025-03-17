@@ -2,6 +2,7 @@ package ru.nstu.clientsrv.lab2.services;
 
 import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
 import ru.nstu.clientsrv.lab2.handlers.TopicHandler;
+import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 
 import java.util.HashMap;
@@ -10,7 +11,7 @@ import java.util.Set;
 
 public class TopicService {
     private final StorageService storageService;
-    private final Map<String, ServerSideHandler> clients;
+    private final Map<Client, ServerSideHandler> clients;
 
     public TopicService(StorageService storageService) {
         this.storageService = storageService;
@@ -19,15 +20,15 @@ public class TopicService {
         topicHandler.start();
     }
 
-    public void registerClient(String name, ServerSideHandler serverSideHandler) {
+    public void registerClient(Client client, ServerSideHandler serverSideHandler) {
         synchronized (clients) {
-            clients.put(name, serverSideHandler);
+            clients.put(client, serverSideHandler);
         }
     }
 
-    public void removeClient(String name) {
+    public void removeClient(Client client) {
         synchronized (clients) {
-            clients.remove(name);
+            clients.remove(client);
         }
     }
 
@@ -37,13 +38,13 @@ public class TopicService {
         }
     }
 
-    public Map<String, ServerSideHandler> getClientsToOut() {
+    public Map<Client, ServerSideHandler> getClientsToOut() {
         synchronized (clients) {
             return clients;
         }
     }
 
-    public Set<String> getAllClients() {
+    public Set<Client> getAllClients() {
         synchronized (clients) {
             return storageService.getAllClients();
         }

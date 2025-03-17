@@ -5,13 +5,15 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import ru.nstu.clientsrv.lab2.messages.entities.Client;
+import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 
 public class Storage {
-    private final Set<String> clients; // Active clients
+    private final Set<Client> clients; // Active clients
     private final Set<Topic> topics; // Existing topics
-    private final Map<String, Set<Topic>> clientToTopicsMap; // Client -> Topics (All topics of given client)
-    private final Map<Topic, Set<String>> topicToClientsMap; // Topic -> Clients (All clients with given topic)
+    private final Map<Client, Set<Topic>> clientToTopicsMap; // Client -> Topics (All topics of given client)
+    private final Map<Topic, Set<Client>> topicToClientsMap; // Topic -> Clients (All clients with given topic)
 
     public Storage() {
         this.clients = new HashSet<>();
@@ -20,7 +22,7 @@ public class Storage {
         this.topicToClientsMap = new HashMap<>();
     }
 
-    public boolean addClient(String client) {
+    public boolean addClient(Client client) {
         synchronized (this) {
             if (clients.contains(client)) {
                 return false;
@@ -33,7 +35,7 @@ public class Storage {
         return true;
     }
 
-    public boolean removeClient(String client) {
+    public boolean removeClient(Client client) {
         synchronized (this) {
             if (!clients.contains(client)) {
                 return false;
@@ -80,7 +82,7 @@ public class Storage {
         return true;
     }
 
-    public boolean subTopic(String client, Topic topic) {
+    public boolean subTopic(Client client, Topic topic) {
         synchronized (this) {
             if (!topics.contains(topic) || !clients.contains(client)) {
                 return false;
@@ -93,7 +95,7 @@ public class Storage {
         return true;
     }
 
-    public boolean unsubTopic(String client, Topic topic) {
+    public boolean unsubTopic(Client client, Topic topic) {
         synchronized (this) {
             if (!topics.contains(topic) || !clients.contains(client)) {
                 return false;
@@ -106,7 +108,7 @@ public class Storage {
         return true;
     }
 
-    public Set<String> getAllClientsOfTopic(Topic topic) {
+    public Set<Client> getAllClientsOfTopic(Topic topic) {
         if (topic.equals(new Topic("General"))) {
             return new HashSet<>(clients);
         }
@@ -115,7 +117,7 @@ public class Storage {
             return new HashSet<>();
         }
 
-        Set<String> result = new HashSet<>();
+        Set<Client> result = new HashSet<>();
         synchronized (this) {
             for (short i = 0; i < topic.getLevel(); i++) {
                 var set = topicToClientsMap.get(new Topic(topic.getLevelN((short) (i + 1))));
@@ -133,7 +135,7 @@ public class Storage {
         }
     }
 
-    public Set<String> getAllClients() {
+    public Set<Client> getAllClients() {
         synchronized (this) {
             return new HashSet<>(clients);
         }

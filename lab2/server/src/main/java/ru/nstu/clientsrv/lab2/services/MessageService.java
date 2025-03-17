@@ -2,6 +2,7 @@ package ru.nstu.clientsrv.lab2.services;
 
 import ru.nstu.clientsrv.lab2.handlers.MessageHandler;
 import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
+import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 
@@ -11,7 +12,7 @@ import java.util.Set;
 
 public class MessageService {
     private final StorageService storageService;
-    private final Map<String, ServerSideHandler> clients;
+    private final Map<Client, ServerSideHandler> clients;
     private volatile ClientMessage lastMessage;
 
 
@@ -22,15 +23,15 @@ public class MessageService {
         messageHandler.start();
     }
 
-    public void registerClient(String name, ServerSideHandler serverSideHandler) {
+    public void registerClient(Client client, ServerSideHandler serverSideHandler) {
         synchronized (clients) {
-            clients.put(name, serverSideHandler);
+            clients.put(client, serverSideHandler);
         }
     }
 
-    public void removeClient(String name) {
+    public void removeClient(Client client) {
         synchronized (clients) {
-            clients.remove(name);
+            clients.remove(client);
         }
     }
 
@@ -41,11 +42,11 @@ public class MessageService {
         }
     }
 
-    public Set<String> getAllRecipients(Topic topic) {
+    public Set<Client> getAllRecipients(Topic topic) {
         return storageService.getAllClientsOfTopic(topic);
     }
 
-    public Map<String, ServerSideHandler> getClients() {
+    public Map<Client, ServerSideHandler> getClients() {
         synchronized (clients) {
             return clients;
         }

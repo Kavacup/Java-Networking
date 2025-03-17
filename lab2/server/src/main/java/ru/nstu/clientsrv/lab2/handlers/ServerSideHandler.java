@@ -24,7 +24,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     private final TopicService topicService;
     private ObjectInputStream in;
     private ObjectOutputStream out;
-    private String client;
+    private Client client;
     private boolean shouldExit = false;
 
     public ServerSideHandler(
@@ -48,7 +48,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
                 while (!shouldExit) {
                     IMessage message = (IMessage) in.readObject();
-                    System.out.println("New message! Type = " + message.getClass());
+//                    System.out.println("New message! Type = " + message.getClass());
                     message.serverAction(this);
                 }
             } catch (ClassNotFoundException e) {
@@ -62,10 +62,12 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
                     System.err.println("Client disconnected: " + client);
                     storageService.removeClient(client);
                     messageService.removeClient(client);
+                    topicService.removeClient(client);
                 } else {
                     System.err.println(
                             "Client disconnected: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort());
                 }
+                clientSocket.close();
             }
         } catch (IOException e) {
             System.err.println("Error: " + e.getMessage());
@@ -74,13 +76,14 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void connectClient(String name) {
-        System.out.println("New client name: " + name);
-        client = name;
+        client = new Client(name, (int) (Math.random() * 10000));
+        System.out.println("New client name: " + name + ". ID = " + client.getId());
         if (!storageService.addClient(client)) {
-            System.err.println("Client with this name already connected: " + name);
+            System.err.println("Client connection failed");
             shouldExit = true;
         } else {
             messageService.registerClient(client, this);
+            topicService.registerClient(client, this);
         }
     }
 

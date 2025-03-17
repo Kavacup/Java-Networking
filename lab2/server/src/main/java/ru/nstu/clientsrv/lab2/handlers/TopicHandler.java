@@ -30,14 +30,17 @@ public class TopicHandler implements Runnable {
     public void sendTopics() {
         var clientsToOut = topicService.getClientsToOut();
         var clients = topicService.getAllClients();
-        var message = new TopicSet(topicService.getTopics());
+        var topicSet = new TopicSet(topicService.getTopics());
 
         synchronized (clientsToOut) {
             for (var client : clients) {
                 var out = clientsToOut.get(client);
+                if (out == null) {
+                    continue;
+                }
                 synchronized (out) {
                     try {
-                        new ServerTopics(message).serverAction(out);
+                        new ServerTopics(topicSet).serverAction(out);
                     } catch (IOException e) {
                         System.err.println("Failed to send topics to client: " + client);
                     }
