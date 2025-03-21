@@ -2,34 +2,35 @@ package ru.nstu.clientsrv.lab2.messages.entities;
 
 import java.io.Serializable;
 import java.util.Objects;
+import java.util.UUID;
 
 public class Client implements Serializable {
     private final String name;
-    private int id;
+    private UUID uuid;
 
     public Client(String name) {
         this.name = name;
     }
 
-    public Client(String name, int id) {
+    public Client(String name, UUID uuid) {
         this.name = name;
-        this.id = id;
+        this.uuid = uuid;
     }
 
     public String getName() {
         return name;
     }
 
-    public int getId() {
-        return id;
+    public UUID getId() {
+        return uuid;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setId(UUID uuid) {
+        this.uuid = uuid;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, id);
+        return Objects.hash(name, uuid);
     }
 }

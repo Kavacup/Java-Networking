@@ -16,6 +16,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.net.Socket;
+import java.util.UUID;
 
 public class ServerSideHandler implements Runnable, IServerSideHandler {
     private final Socket clientSocket;
@@ -75,7 +76,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void connectClient(String name) {
-        client = new Client(name, UIDGenerator.getUID());
+        client = new Client(name, UUID.randomUUID());
         System.out.println("New client name: " + name + ". ID = " + client.getId());
         if (!storageService.addClient(client)) {
             System.err.println("Client connection failed");
@@ -169,13 +170,5 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     @Override
     public TopicSet getTopicSet() {
         return new TopicSet(storageService.getTopics());
-    }
-
-    private abstract class UIDGenerator {
-        private static int uid = 0;
-
-        public static int getUID() {
-            return uid++;
-        }
     }
 }
