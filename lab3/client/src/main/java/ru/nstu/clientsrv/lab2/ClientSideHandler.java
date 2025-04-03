@@ -55,7 +55,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
         while (shouldRun) {
             try {
-                IMessage serverMessage = (IMessage) recieveObject();
+                IMessage serverMessage = (IMessage) receiveObject();
                 serverMessage.clientAction(this);
             } catch (ClassNotFoundException e) {
                 e.printStackTrace();
@@ -68,7 +68,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
     }
 
     @Override
-    public Object recieveObject() throws IOException, ClassNotFoundException {
+    public Object receiveObject() throws IOException, ClassNotFoundException {
         DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
         socket.receive(packet);
         return readObject();

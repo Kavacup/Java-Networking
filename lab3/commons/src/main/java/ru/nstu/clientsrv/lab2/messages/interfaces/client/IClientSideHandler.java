@@ -11,7 +11,7 @@ public interface IClientSideHandler {
 
     public void sendObject(Object object) throws IOException;
 
-    public Object recieveObject() throws IOException, ClassNotFoundException;
+    public Object receiveObject() throws IOException, ClassNotFoundException;
 
     public void setShouldRun(boolean shouldRun);
 

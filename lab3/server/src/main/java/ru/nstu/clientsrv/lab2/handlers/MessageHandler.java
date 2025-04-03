@@ -1,10 +1,9 @@
 package ru.nstu.clientsrv.lab2.handlers;
 
-import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
+import java.io.IOException;
+
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ServerTopicMessage;
 import ru.nstu.clientsrv.lab2.services.MessageService;
-
-import java.io.IOException;
 
 public class MessageHandler implements Runnable {
     private final MessageService messageService;
@@ -32,14 +31,15 @@ public class MessageHandler implements Runnable {
     private void sendMessages() {
         var clients = messageService.getClients();
         var message = messageService.getLastMessage();
-        System.out.println("Message received in topic \"" + message.getTopic().toString() + "\": " + message.getMessage());
+        System.out.println(
+                "Message received in topic \"" + message.getTopic().toString() + "\": " + message.getMessage());
 
         synchronized (clients) {
             for (var client : messageService.getAllRecipients(message.getTopic())) {
                 var out = clients.get(client);
                 synchronized (out) {
                     try {
-                        new ServerTopicMessage(message).serverAction(out);
+                        new ServerTopicMessage(message, client).serverAction(out);
                     } catch (IOException e) {
                         System.err.println("Failed to send message to client: " + client.getName());
                     }

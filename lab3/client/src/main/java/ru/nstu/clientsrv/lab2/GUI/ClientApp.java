@@ -11,6 +11,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientApp;
@@ -30,7 +31,8 @@ public class ClientApp extends JFrame implements IClientApp {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                ClientDisconnect endMessage = new ClientDisconnect();
+                Client thisClient = new Client(getUsername());
+                ClientDisconnect endMessage = new ClientDisconnect(thisClient);
                 try {
                     endMessage.clientAction(clientSideHandler);
                 } catch (IOException e1) {

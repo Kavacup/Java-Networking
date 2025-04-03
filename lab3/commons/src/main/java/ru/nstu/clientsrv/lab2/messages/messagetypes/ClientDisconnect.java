@@ -2,6 +2,7 @@ package ru.nstu.clientsrv.lab2.messages.messagetypes;
 
 import java.io.IOException;
 
+import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
@@ -14,6 +15,12 @@ import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
  * </ul>
  */
 public class ClientDisconnect implements IMessage {
+    private final Client client;
+
+    public ClientDisconnect(Client client) {
+        this.client = client;
+    }
+
     @Override
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
         boolean isConnected = clientSideHandler.isConnected();
@@ -25,6 +32,6 @@ public class ClientDisconnect implements IMessage {
 
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
-        serverSideHandler.disconnectClient(); // Disconnect (delete) client
+        serverSideHandler.disconnectClient(client); // Disconnect (delete) client
     }
 }

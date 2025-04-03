@@ -1,8 +1,7 @@
 package ru.nstu.clientsrv.lab2;
 
 import java.io.IOException;
-import java.net.ServerSocket;
-import java.net.Socket;
+import java.net.DatagramSocket;
 
 import ru.nstu.clientsrv.lab2.handlers.ServerSideHandler;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
@@ -11,11 +10,13 @@ import ru.nstu.clientsrv.lab2.services.StorageService;
 import ru.nstu.clientsrv.lab2.services.TopicService;
 
 public abstract class Server {
-    private static ServerSocket server;
+    private static DatagramSocket serverSocket;
     private static Storage storage;
     private static StorageService storageService;
     private static MessageService messageService;
     private static TopicService topicService;
+
+    private static final int PORT = 3232;
 
     public static void main(String[] args) {
         System.out.println("Starting server");
@@ -29,22 +30,13 @@ public abstract class Server {
 
         try {
             try {
-                server = new ServerSocket(3232);
+                serverSocket = new DatagramSocket(PORT);
                 System.out.println("Server is ready to handle connections");
-
-                while (true) {
-                    Socket clientSocket = server.accept();
-                    System.out
-                            .println("New connection: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort());
-
-                    new Thread(new ServerSideHandler(
-                            clientSocket,
-                            storageService,
-                            messageService,
-                            topicService)).start();
-                }
+                ServerSideHandler handler = new ServerSideHandler(serverSocket, storageService, messageService,
+                        topicService, PORT);
+                new Thread(handler).start();
             } finally {
-                server.close();
+                serverSocket.close();
             }
         } catch (IOException e) {
             System.err.println("Failed to start server: " + e.getMessage());

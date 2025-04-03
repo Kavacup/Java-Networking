@@ -12,6 +12,7 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.border.EmptyBorder;
 
+import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientSideHandler;
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ClientTopicSub;
@@ -44,16 +45,17 @@ public class TopicRadioButton extends JPanel {
 
         jRadioButton.addItemListener((ItemEvent e) -> {
             IClientSideHandler clientSideHandler = parentApp.getClientSideHandler();
-            Topic topic1 = new Topic(topicLabel.getText());
+            Topic changingTopic = new Topic(topicLabel.getText());
+            Client thisClient = new Client(parentApp.getUsername());
             if (jRadioButton.isSelected()) {
-                ClientTopicSub clientTopicSub = new ClientTopicSub(topic1);
+                ClientTopicSub clientTopicSub = new ClientTopicSub(changingTopic, thisClient);
                 try {
                     clientTopicSub.clientAction(clientSideHandler);
                 } catch (IOException e1) {
                     e1.printStackTrace();
                 }
             } else {
-                ClientTopicUnsub clientTopicUnsub = new ClientTopicUnsub(topic1);
+                ClientTopicUnsub clientTopicUnsub = new ClientTopicUnsub(changingTopic, thisClient);
                 try {
                     clientTopicUnsub.clientAction(clientSideHandler);
                 } catch (IOException e1) {

@@ -35,10 +35,7 @@ public class ClientConnect implements IMessage {
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
         try {
-            Client client = serverSideHandler.readClient(); // Read object from input stream
-            serverSideHandler.connectClient(client.getName()); // Connect (register) new client
-            new ServerTopics(serverSideHandler.getTopicSet()).serverAction(serverSideHandler); // Send all currently
-                                                                                               // available topics
+            serverSideHandler.registerNewClient();
         } catch (ClassNotFoundException ex) {
             System.err.println("ClientConnect.serverAction(): Class Not Found Exception: " + ex.getMessage());
         }

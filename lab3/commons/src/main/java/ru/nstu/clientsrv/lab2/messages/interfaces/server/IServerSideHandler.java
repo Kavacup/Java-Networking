@@ -2,6 +2,7 @@ package ru.nstu.clientsrv.lab2.messages.interfaces.server;
 
 import java.io.IOException;
 import java.io.Serializable;
+import java.net.InetAddress;
 
 import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
@@ -10,11 +11,11 @@ import ru.nstu.clientsrv.lab2.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 
 public interface IServerSideHandler {
-    public void connectClient(String name);
+    public void connectClient(String name, InetAddress clientAddress);
 
-    public void disconnectClient() throws IOException;
+    public void disconnectClient(Client client) throws IOException;
 
-    public void send(IMessage type, Serializable message) throws IOException;
+    public void sendMessage(IMessage type, Serializable message, Client client) throws IOException;
 
     public Client readClient() throws IOException, ClassNotFoundException;
 
@@ -24,13 +25,19 @@ public interface IServerSideHandler {
 
     public boolean addTopic(Topic topic);
 
-    public void subTopic(Topic topic);
+    public void subTopic(Topic topic, Client client);
 
-    public void unsubTopic(Topic topic);
+    public void unsubTopic(Topic topic, Client client);
 
     public void registerNewMessage(ClientMessage message);
 
     public void registerNewTopic(Topic topic);
 
     public TopicSet getTopicSet();
+
+    public Object receiveObject() throws IOException, ClassNotFoundException;
+
+    public void sendObject(Object object, Client client) throws IOException;
+
+    public void registerNewClient() throws ClassNotFoundException, IOException;
 }

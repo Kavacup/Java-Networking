@@ -2,6 +2,7 @@ package ru.nstu.clientsrv.lab2.messages.messagetypes;
 
 import java.io.IOException;
 
+import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.client.IClientApp;
@@ -18,9 +19,11 @@ import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
  */
 public class ServerTopicMessage implements IMessage {
     private final ClientMessage clientMessage;
+    private final Client client;
 
-    public ServerTopicMessage(ClientMessage clientMessage) {
+    public ServerTopicMessage(ClientMessage clientMessage, Client client) {
         this.clientMessage = clientMessage;
+        this.client = client;
     }
 
     @Override
@@ -29,7 +32,7 @@ public class ServerTopicMessage implements IMessage {
         if (isConnected) {
             IClientApp clientApp = clientSideHandler.getParent();
             try {
-                ClientMessage message = (ClientMessage) clientSideHandler.recieveObject();
+                ClientMessage message = (ClientMessage) clientSideHandler.receiveObject();
                 clientApp.receiveMessage(message);
             } catch (ClassNotFoundException | IOException e) {
                 e.printStackTrace();
@@ -39,6 +42,6 @@ public class ServerTopicMessage implements IMessage {
 
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
-        serverSideHandler.send(this, this.clientMessage);
+        serverSideHandler.sendMessage(this, this.clientMessage, client);
     }
 }

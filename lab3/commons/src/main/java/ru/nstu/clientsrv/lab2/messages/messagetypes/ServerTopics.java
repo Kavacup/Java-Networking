@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
@@ -22,9 +23,11 @@ import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
  */
 public class ServerTopics implements IMessage {
     private final TopicSet topics;
+    private final Client client;
 
-    public ServerTopics(TopicSet topics) {
+    public ServerTopics(TopicSet topics, Client client) {
         this.topics = topics;
+        this.client = client;
     }
 
     @Override
@@ -33,7 +36,7 @@ public class ServerTopics implements IMessage {
         if (isConnected) {
             IClientApp clientApp = clientSideHandler.getParent();
             try {
-                TopicSet set = (TopicSet) clientSideHandler.recieveObject();
+                TopicSet set = (TopicSet) clientSideHandler.receiveObject();
                 List<Topic> list = new ArrayList<>(set.getTopics());
                 Collections.sort(list);
                 clientApp.showTopics(list);
@@ -45,6 +48,6 @@ public class ServerTopics implements IMessage {
 
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
-        serverSideHandler.send(this, this.topics); // Send TopicSet object
+        serverSideHandler.sendMessage(this, this.topics, client); // Send TopicSet object
     }
 }

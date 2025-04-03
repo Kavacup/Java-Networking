@@ -1,10 +1,10 @@
 package ru.nstu.clientsrv.lab2.handlers;
 
+import java.io.IOException;
+
 import ru.nstu.clientsrv.lab2.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab2.messages.messagetypes.ServerTopics;
 import ru.nstu.clientsrv.lab2.services.TopicService;
-
-import java.io.IOException;
 
 public class TopicHandler implements Runnable {
     private final TopicService topicService;
@@ -40,7 +40,7 @@ public class TopicHandler implements Runnable {
                 }
                 synchronized (out) {
                     try {
-                        new ServerTopics(topicSet).serverAction(out);
+                        new ServerTopics(topicSet, client).serverAction(out);
                     } catch (IOException e) {
                         System.err.println("Failed to send topics to client: " + client);
                     }

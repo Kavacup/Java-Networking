@@ -1,86 +1,76 @@
 package ru.nstu.clientsrv.lab2.handlers;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
+import java.util.Set;
+import java.util.UUID;
+
 import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
 import ru.nstu.clientsrv.lab2.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab2.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab2.messages.interfaces.server.IServerSideHandler;
-import ru.nstu.clientsrv.lab2.messages.messagetypes.ServerDisconnect;
+import ru.nstu.clientsrv.lab2.messages.messagetypes.ServerTopics;
 import ru.nstu.clientsrv.lab2.services.MessageService;
 import ru.nstu.clientsrv.lab2.services.StorageService;
 import ru.nstu.clientsrv.lab2.services.TopicService;
 
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.Serializable;
-import java.net.Socket;
-import java.util.UUID;
-
 public class ServerSideHandler implements Runnable, IServerSideHandler {
-    private final Socket clientSocket;
+    private final DatagramSocket socket;
     private final StorageService storageService;
     private final MessageService messageService;
     private final TopicService topicService;
-    private ObjectInputStream in;
-    private ObjectOutputStream out;
-    private Client client;
-    private boolean shouldExit = false;
+    private boolean shouldStop = false;
+
+    private final int port;
+    private final byte buffer[] = new byte[1024];
+    private InetAddress lastAddress = null;
 
     public ServerSideHandler(
-            Socket clientSocket,
+            DatagramSocket socket,
             StorageService storageService,
             MessageService messageService,
-            TopicService topicService) {
-        this.clientSocket = clientSocket;
+            TopicService topicService, int port) {
+        this.socket = socket;
         this.storageService = storageService;
         this.messageService = messageService;
         this.topicService = topicService;
+        this.port = port;
     }
 
     @Override
     public void run() {
-        try {
-            try {
-                in = new ObjectInputStream(clientSocket.getInputStream());
-                out = new ObjectOutputStream(clientSocket.getOutputStream());
-
-                while (!shouldExit) {
-                    IMessage message = (IMessage) in.readObject();
-                    // System.out.println("New message! Type = " + message.getClass());
-                    message.serverAction(this);
-                }
-            } catch (ClassNotFoundException e) {
-                System.err.println("Failed to resolve class: " + e.getMessage());
-            } finally {
-                if (in != null)
-                    in.close();
-                if (out != null)
-                    out.close();
-                if (client != null) {
-                    System.err.println("Client disconnected: " + client.getName());
-                    storageService.removeClient(client);
-                    messageService.removeClient(client);
-                    topicService.removeClient(client);
-                } else {
-                    System.err.println(
-                            "Client disconnected: " + clientSocket.getInetAddress() + ":" + clientSocket.getPort());
-                }
-                clientSocket.close();
+        try (socket) {
+            while (!shouldStop) {
+                IMessage message = (IMessage) receiveObject();
+                message.serverAction(this);
             }
+            disconnectAllClients();
+        } catch (ClassNotFoundException e) {
+            System.err.println("Failed to resolve class: " + e.getMessage());
         } catch (IOException e) {
-            System.err.println("Error: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
     @Override
-    public void connectClient(String name) {
-        client = new Client(name, UUID.randomUUID());
+    public void connectClient(String name, InetAddress clientAddress) {
+        Client client = new Client(name, UUID.randomUUID(), clientAddress);
         System.out.println("New client name: " + name + ". ID = " + client.getId());
         if (!storageService.addClient(client)) {
             System.err.println("Client connection failed");
-            shouldExit = true;
         } else {
             messageService.registerClient(client, this);
             topicService.registerClient(client, this);
@@ -88,35 +78,43 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     }
 
     @Override
-    public void disconnectClient() throws IOException {
-        shouldExit = true;
-        new ServerDisconnect().serverAction(this);
+    public void disconnectClient(Client client) throws IOException {
+        System.err.println("Client disconnected: " + client.getName());
+        storageService.removeClient(client);
+        messageService.removeClient(client);
+        topicService.removeClient(client);
     }
 
-    @Override
-    public void send(IMessage type, Serializable message) throws IOException {
-        synchronized (out) {
-            out.writeObject(type);
-            if (message != null) {
-                out.writeObject(message);
+    public void disconnectAllClients() {
+        Set<Client> clients = storageService.getAllClients();
+        for (var client : clients) {
+            try {
+                disconnectClient(client);
+            } catch (IOException e) {
+                e.printStackTrace();
             }
-            out.flush();
         }
     }
 
     @Override
+    public void sendMessage(IMessage type, Serializable message, Client client) throws IOException {
+        sendObject(type, client);
+        sendObject(message, client);
+    }
+
+    @Override
     public Client readClient() throws IOException, ClassNotFoundException {
-        return (Client) in.readObject();
+        return (Client) receiveObject();
     }
 
     @Override
     public ClientMessage readClientMessage() throws IOException, ClassNotFoundException {
-        return (ClientMessage) in.readObject();
+        return (ClientMessage) receiveObject();
     }
 
     @Override
     public Topic readTopic() throws IOException, ClassNotFoundException {
-        return (Topic) in.readObject();
+        return (Topic) receiveObject();
     }
 
     @Override
@@ -129,7 +127,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     }
 
     @Override
-    public void subTopic(Topic topic) {
+    public void subTopic(Topic topic, Client client) {
         if (topic.getLevel() == 0) {
             System.err.println("Received invalid topic!");
             return;
@@ -138,7 +136,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     }
 
     @Override
-    public void unsubTopic(Topic topic) {
+    public void unsubTopic(Topic topic, Client client) {
         if (topic.getLevel() == 0) {
             System.err.println("Received invalid topic!");
             return;
@@ -170,5 +168,42 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     @Override
     public TopicSet getTopicSet() {
         return new TopicSet(storageService.getTopics());
+    }
+
+    @Override
+    public Object receiveObject() throws IOException, ClassNotFoundException {
+        DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+        socket.receive(packet);
+        lastAddress = packet.getAddress();
+        return readObject();
+    }
+
+    private Object readObject() throws IOException, ClassNotFoundException {
+        Object object;
+        try (ByteArrayInputStream byteStream = new ByteArrayInputStream(buffer);
+                ObjectInputStream is = new ObjectInputStream(new BufferedInputStream(byteStream))) {
+            object = is.readObject();
+        }
+        return object;
+    }
+
+    @Override
+    public void sendObject(Object object, Client client) throws IOException {
+        try (ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
+                ObjectOutputStream os = new ObjectOutputStream(new BufferedOutputStream(byteStream))) {
+            os.writeObject(object);
+            os.flush();
+            byte[] sendBuf = byteStream.toByteArray();
+            SocketAddress address = new InetSocketAddress(client.getInetAddress(), port);
+            DatagramPacket packet = new DatagramPacket(sendBuf, sendBuf.length, address);
+            socket.send(packet);
+        }
+    }
+
+    @Override
+    public void registerNewClient() throws ClassNotFoundException, IOException {
+        Client client = readClient();
+        connectClient(client.getName(), lastAddress); // Connect (register) new client
+        new ServerTopics(getTopicSet(), client).serverAction(this);
     }
 }

@@ -1,10 +1,10 @@
 package ru.nstu.clientsrv.lab2.services;
 
+import java.util.Set;
+
 import ru.nstu.clientsrv.lab2.Storage;
 import ru.nstu.clientsrv.lab2.messages.entities.Client;
 import ru.nstu.clientsrv.lab2.messages.entities.Topic;
-
-import java.util.Set;
 
 public class StorageService {
     private final Storage storage;

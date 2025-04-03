@@ -1,11 +1,13 @@
 package ru.nstu.clientsrv.lab2.messages.entities;
 
 import java.io.Serializable;
+import java.net.InetAddress;
 import java.util.Objects;
 import java.util.UUID;
 
 public class Client implements Serializable {
     private final String name;
+    private InetAddress clInetAddress;
     private UUID uuid;
 
     public Client(String name) {
@@ -17,6 +19,12 @@ public class Client implements Serializable {
         this.uuid = uuid;
     }
 
+    public Client(String name, UUID uuid, InetAddress clInetAddress) {
+        this.name = name;
+        this.uuid = uuid;
+        this.clInetAddress = clInetAddress;
+    }
+
     public String getName() {
         return name;
     }
@@ -25,8 +33,8 @@ public class Client implements Serializable {
         return uuid;
     }
 
-    public void setId(UUID uuid) {
-        this.uuid = uuid;
+    public InetAddress getInetAddress() {
+        return clInetAddress;
     }
 
     @Override
