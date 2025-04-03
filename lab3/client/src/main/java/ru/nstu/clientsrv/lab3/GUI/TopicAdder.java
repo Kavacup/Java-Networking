@@ -12,6 +12,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
+import ru.nstu.clientsrv.lab3.messages.entities.Client;
 import ru.nstu.clientsrv.lab3.messages.entities.Topic;
 import ru.nstu.clientsrv.lab3.messages.interfaces.client.IClientSideHandler;
 import ru.nstu.clientsrv.lab3.messages.messagetypes.ClientTopicAdd;
@@ -99,8 +100,10 @@ public class TopicAdder extends JPanel {
             topicC = null;
         Topic topic = new Topic(topicA, topicB, topicC);
 
-        IClientSideHandler clientSideHandler = parent.getParentFrame().getClientSideHandler();
-        ClientTopicAdd clientTopicAdd = new ClientTopicAdd(topic);
+        ClientApp parentApp = parent.getParentFrame();
+        IClientSideHandler clientSideHandler = parentApp.getClientSideHandler();
+        Client thisClient = new Client(parentApp.getUsername());
+        ClientTopicAdd clientTopicAdd = new ClientTopicAdd(topic, thisClient);
         try {
             clientTopicAdd.clientAction(clientSideHandler);
         } catch (IOException e) {

@@ -36,11 +36,23 @@ public class ClientTopicSub implements IMessage {
 
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
+        Client targetClient = serverSideHandler.getClientByName(client.getName());
+        if (targetClient == null) {
+            skipServerRead(serverSideHandler);
+            return;
+        }
+
         try {
             Topic topic = serverSideHandler.readTopic(); // Read object from input stream
-            serverSideHandler.subTopic(topic, client); // Sub to topic
+            serverSideHandler.subTopic(topic, targetClient); // Sub to topic
         } catch (ClassNotFoundException ex) {
             System.err.println("ClientTopicSub.serverAction(): Class Not Found Exception: " + ex.getMessage());
         }
+    }
+
+    private void skipServerRead(IServerSideHandler serverSideHandler) {
+        try {
+            serverSideHandler.readTopic();
+        } catch (Exception ignored) {}
     }
 }

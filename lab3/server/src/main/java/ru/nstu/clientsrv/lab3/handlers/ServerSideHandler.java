@@ -78,7 +78,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void disconnectClient(Client client) throws IOException {
-        Client targetClient = storageService.getClientByName(client.getName());
+        Client targetClient = getClientByName(client.getName());
         if (targetClient == null)
             return;
         System.err.println("Client disconnected: " + targetClient.getName());
@@ -100,7 +100,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void sendMessage(IMessage type, Serializable message, Client client) throws IOException {
-        Client targetClient = storageService.getClientByName(client.getName());
+        Client targetClient = getClientByName(client.getName());
         sendObject(type, targetClient);
         sendObject(message, targetClient);
     }
@@ -135,7 +135,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
             System.err.println("Received invalid topic!");
             return;
         }
-        Client targetClient = storageService.getClientByName(client.getName());
+        Client targetClient = getClientByName(client.getName());
         storageService.subTopic(targetClient, topic);
     }
 
@@ -145,7 +145,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
             System.err.println("Received invalid topic!");
             return;
         }
-        Client targetClient = storageService.getClientByName(client.getName());
+        Client targetClient = getClientByName(client.getName());
         storageService.unsubTopic(targetClient, topic);
     }
 
@@ -213,5 +213,10 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
         client.setPort(lastPort);
         connectClient(client.getName(), client.getAddress(), client.getPort()); // Connect (register) new client
         new ServerTopics(getTopicSet(), client).serverAction(this);
+    }
+
+    @Override
+    public Client getClientByName(String name) {
+        return storageService.getClientByName(name);
     }
 }

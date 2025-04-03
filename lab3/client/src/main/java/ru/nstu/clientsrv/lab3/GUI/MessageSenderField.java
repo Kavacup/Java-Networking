@@ -8,6 +8,7 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
+import ru.nstu.clientsrv.lab3.messages.entities.Client;
 import ru.nstu.clientsrv.lab3.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab3.messages.messagetypes.ClientTopicMessage;
 
@@ -38,7 +39,8 @@ public class MessageSenderField extends JPanel {
             String topic = clientApp.getSelectedTopic();
 
             ClientMessage clientMessage = clientApp.formMessage(message, user, topic);
-            ClientTopicMessage clientTopicMessage = new ClientTopicMessage(clientMessage);
+            Client thisClient = new Client(user);
+            ClientTopicMessage clientTopicMessage = new ClientTopicMessage(clientMessage, thisClient);
             try {
                 clientTopicMessage.clientAction(clientApp.getClientSideHandler());
             } catch (IOException e1) {

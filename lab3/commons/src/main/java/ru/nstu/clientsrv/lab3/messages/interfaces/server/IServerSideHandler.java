@@ -40,4 +40,6 @@ public interface IServerSideHandler {
     public void sendObject(Object object, Client client) throws IOException;
 
     public void registerNewClient() throws ClassNotFoundException, IOException;
+
+    public Client getClientByName(String name);
 }

@@ -2,6 +2,7 @@ package ru.nstu.clientsrv.lab3.messages.messagetypes;
 
 import java.io.IOException;
 
+import ru.nstu.clientsrv.lab3.messages.entities.Client;
 import ru.nstu.clientsrv.lab3.messages.entities.Topic;
 import ru.nstu.clientsrv.lab3.messages.interfaces.IMessage;
 import ru.nstu.clientsrv.lab3.messages.interfaces.client.IClientSideHandler;
@@ -17,9 +18,11 @@ import ru.nstu.clientsrv.lab3.messages.interfaces.server.IServerSideHandler;
  */
 public class ClientTopicAdd implements IMessage {
     private final Topic messageTopic;
+    private final Client client;
 
-    public ClientTopicAdd(Topic messageTopic) {
+    public ClientTopicAdd(Topic messageTopic, Client client) {
         this.messageTopic = messageTopic;
+        this.client = client;
     }
 
     @Override
@@ -33,6 +36,12 @@ public class ClientTopicAdd implements IMessage {
 
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
+        Client targetClient = serverSideHandler.getClientByName(client.getName());
+        if (targetClient == null) {
+            skipServerRead(serverSideHandler);
+            return;
+        }
+
         try {
             Topic topic = serverSideHandler.readTopic(); // Read object from input stream
             if (serverSideHandler.addTopic(topic)) { // Add topic
@@ -43,7 +52,10 @@ public class ClientTopicAdd implements IMessage {
         }
     }
 
-    public Topic getMessageTopic() {
-        return messageTopic;
+    private void skipServerRead(IServerSideHandler serverSideHandler) {
+        try {
+            serverSideHandler.readTopic();
+        } catch (Exception ignored) {
+        }
     }
 }
