@@ -32,7 +32,7 @@ public abstract class Server {
         try {
             serverSocket = new DatagramSocket(PORT);
             System.out.println("Server is ready to handle connections");
-            ServerSideHandler handler = new ServerSideHandler(serverSocket, storageService, messageService, topicService, PORT);
+            ServerSideHandler handler = new ServerSideHandler(serverSocket, storageService, messageService, topicService);
             new Thread(handler).start();
         } catch (SocketException e) {
             e.printStackTrace();

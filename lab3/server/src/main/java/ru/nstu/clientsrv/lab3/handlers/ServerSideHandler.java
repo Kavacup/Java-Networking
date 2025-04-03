@@ -42,7 +42,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
             DatagramSocket socket,
             StorageService storageService,
             MessageService messageService,
-            TopicService topicService, int port) {
+            TopicService topicService) {
         this.socket = socket;
         this.storageService = storageService;
         this.messageService = messageService;
