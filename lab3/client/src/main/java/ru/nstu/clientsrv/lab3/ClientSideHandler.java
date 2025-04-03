@@ -70,7 +70,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
     @Override
     public Object receiveObject() throws IOException, ClassNotFoundException {
-        DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+        DatagramPacket packet = new DatagramPacket(buffer, buffer.length, socketAddress);
         socket.receive(packet);
         return readObject();
     }
@@ -117,7 +117,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
     private boolean connectToServer() {
         try {
-            socket = new DatagramSocket(socketAddress);
+            socket = new DatagramSocket();
         } catch (SocketException e) {
             e.printStackTrace();
             return false;
