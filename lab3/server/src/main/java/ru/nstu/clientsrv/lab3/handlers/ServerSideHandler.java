@@ -34,7 +34,6 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     private final TopicService topicService;
     private boolean shouldStop = false;
 
-    private final int port;
     private final byte buffer[] = new byte[1024];
     private InetAddress lastAddress = null;
     private int lastPort = 0;
@@ -48,7 +47,6 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
         this.storageService = storageService;
         this.messageService = messageService;
         this.topicService = topicService;
-        this.port = port;
     }
 
     @Override
