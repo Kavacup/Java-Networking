@@ -2,6 +2,7 @@ package ru.nstu.clientsrv.lab3;
 
 import java.io.IOException;
 import java.net.DatagramSocket;
+import java.net.SocketException;
 
 import ru.nstu.clientsrv.lab3.handlers.ServerSideHandler;
 import ru.nstu.clientsrv.lab3.messages.entities.Topic;
@@ -29,18 +30,12 @@ public abstract class Server {
         fillTopics();
 
         try {
-            try {
-                serverSocket = new DatagramSocket(PORT);
-                System.out.println("Server is ready to handle connections");
-                ServerSideHandler handler = new ServerSideHandler(serverSocket, storageService, messageService,
-                        topicService, PORT);
-                new Thread(handler).start();
-            } finally {
-                serverSocket.close();
-            }
-        } catch (IOException e) {
-            System.err.println("Failed to start server: " + e.getMessage());
-            System.exit(1);
+            serverSocket = new DatagramSocket(PORT);
+            System.out.println("Server is ready to handle connections");
+            ServerSideHandler handler = new ServerSideHandler(serverSocket, storageService, messageService, topicService, PORT);
+            new Thread(handler).start();
+        } catch (SocketException e) {
+            e.printStackTrace();
         }
     }
 
