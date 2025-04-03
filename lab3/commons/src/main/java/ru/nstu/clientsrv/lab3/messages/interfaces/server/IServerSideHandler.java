@@ -11,7 +11,7 @@ import ru.nstu.clientsrv.lab3.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab3.messages.interfaces.IMessage;
 
 public interface IServerSideHandler {
-    public void connectClient(String name, InetAddress clientAddress);
+    public void connectClient(String name, InetAddress clientAddress, int clientPort);
 
     public void disconnectClient(Client client) throws IOException;
 

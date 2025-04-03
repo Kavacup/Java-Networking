@@ -37,6 +37,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     private final int port;
     private final byte buffer[] = new byte[1024];
     private InetAddress lastAddress = null;
+    private int lastPort = 0;
 
     public ServerSideHandler(
             DatagramSocket socket,
@@ -66,8 +67,8 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     }
 
     @Override
-    public void connectClient(String name, InetAddress clientAddress) {
-        Client client = new Client(name, UUID.randomUUID(), clientAddress);
+    public void connectClient(String name, InetAddress clientAddress, int clientPort) {
+        Client client = new Client(name, UUID.randomUUID(), clientAddress, clientPort);
         System.out.println("New client name: " + name + ". ID = " + client.getId());
         if (!storageService.addClient(client)) {
             System.err.println("Client connection failed");
@@ -175,6 +176,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
         DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
         socket.receive(packet);
         lastAddress = packet.getAddress();
+        lastPort = packet.getPort();
         return readObject();
     }
 
@@ -194,7 +196,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
             os.writeObject(object);
             os.flush();
             byte[] sendBuf = byteStream.toByteArray();
-            SocketAddress address = new InetSocketAddress(client.getInetAddress(), port);
+            SocketAddress address = new InetSocketAddress(client.getAddress(), client.getPort());
             DatagramPacket packet = new DatagramPacket(sendBuf, sendBuf.length, address);
             socket.send(packet);
         }
@@ -203,7 +205,9 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     @Override
     public void registerNewClient() throws ClassNotFoundException, IOException {
         Client client = readClient();
-        connectClient(client.getName(), lastAddress); // Connect (register) new client
+        client.setAddress(lastAddress);
+        client.setPort(lastPort);
+        connectClient(client.getName(), client.getAddress(), client.getPort()); // Connect (register) new client
         new ServerTopics(getTopicSet(), client).serverAction(this);
     }
 }
