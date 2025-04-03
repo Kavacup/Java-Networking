@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>ru.nstu.clientsrv.lab2</groupId>
-    <artifactId>lab2</artifactId>
+    <groupId>ru.nstu.clientsrv.lab3</groupId>
+    <artifactId>lab3</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <modules>
@@ -20,7 +20,7 @@
         <maven.compiler.release>21</maven.compiler.release>       
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <maven.plugins.cfg.mainClass>ru.nstu.clientsrv.lab2.Main</maven.plugins.cfg.mainClass>
+        <maven.plugins.cfg.mainClass>ru.nstu.clientsrv.lab3.Main</maven.plugins.cfg.mainClass>
     </properties>
 
     <build>
