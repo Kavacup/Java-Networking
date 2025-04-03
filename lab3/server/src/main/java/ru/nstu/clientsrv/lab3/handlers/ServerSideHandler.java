@@ -78,10 +78,13 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void disconnectClient(Client client) throws IOException {
-        System.err.println("Client disconnected: " + client.getName());
-        storageService.removeClient(client);
-        messageService.removeClient(client);
-        topicService.removeClient(client);
+        Client targetClient = storageService.getClientByName(client.getName());
+        if (targetClient == null)
+            return;
+        System.err.println("Client disconnected: " + targetClient.getName());
+        storageService.removeClient(targetClient);
+        messageService.removeClient(targetClient);
+        topicService.removeClient(targetClient);
     }
 
     public void disconnectAllClients() {
@@ -97,8 +100,9 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void sendMessage(IMessage type, Serializable message, Client client) throws IOException {
-        sendObject(type, client);
-        sendObject(message, client);
+        Client targetClient = storageService.getClientByName(client.getName());
+        sendObject(type, targetClient);
+        sendObject(message, targetClient);
     }
 
     @Override
@@ -131,7 +135,8 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
             System.err.println("Received invalid topic!");
             return;
         }
-        storageService.subTopic(client, topic);
+        Client targetClient = storageService.getClientByName(client.getName());
+        storageService.subTopic(targetClient, topic);
     }
 
     @Override
@@ -140,7 +145,8 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
             System.err.println("Received invalid topic!");
             return;
         }
-        storageService.unsubTopic(client, topic);
+        Client targetClient = storageService.getClientByName(client.getName());
+        storageService.unsubTopic(targetClient, topic);
     }
 
     @Override

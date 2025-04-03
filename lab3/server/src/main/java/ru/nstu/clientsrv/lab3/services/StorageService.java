@@ -21,6 +21,10 @@ public class StorageService {
         return storage.removeClient(client);
     }
 
+    public Client getClientByName(String name) {
+        return storage.getClientByName(name);
+    }
+
     public boolean addTopic(Topic topic) {
         return storage.addTopic(topic);
     }

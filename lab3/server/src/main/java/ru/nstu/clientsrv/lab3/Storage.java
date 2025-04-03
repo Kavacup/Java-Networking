@@ -51,6 +51,17 @@ public class Storage {
         return true;
     }
 
+    public Client getClientByName(String name) {
+        synchronized (this) {
+            for (var client : clients) {
+                if (client.getName().equals(name)) {
+                    return client;
+                }
+            }
+        }
+        return null;
+    }
+
     public boolean addTopic(Topic topic) {
         synchronized (this) {
             if (topics.contains(topic)) {
