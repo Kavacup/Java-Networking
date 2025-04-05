@@ -8,12 +8,10 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
 public class InboxScrollPanel extends JPanel {
-    private final ClientGUIRightPanel parent;
     private final JPanel inboxPanel;
     private final JScrollPane jScrollPane;
 
-    public InboxScrollPanel(ClientGUIRightPanel parent) {
-        this.parent = parent;
+    public InboxScrollPanel() {
         setLayout(new BorderLayout());
         setMinimumSize(new Dimension(300, 400));
         setPreferredSize(new Dimension(300, 500));

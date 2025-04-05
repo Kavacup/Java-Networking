@@ -19,12 +19,10 @@ import ru.nstu.clientsrv.lab3.messages.messagetypes.ClientTopicSub;
 import ru.nstu.clientsrv.lab3.messages.messagetypes.ClientTopicUnsub;
 
 public class TopicRadioButton extends JPanel {
-    private final ClientApp parentApp;
     private final JRadioButton jRadioButton;
     private final JLabel topicLabel;
 
     public TopicRadioButton(String topic, ClientApp parentApp) {
-        this.parentApp = parentApp;
         setLayout(new GridBagLayout());
         setBorder(new EmptyBorder(10, 10, 10, 10));
         setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));

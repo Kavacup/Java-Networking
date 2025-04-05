@@ -66,7 +66,7 @@ public class UserNamePicker extends JPanel {
         }
     }
 
-    public ClientGUILeftPanel getParent() {
+    public ClientGUILeftPanel getParentPanel() {
         return parent;
     }
 

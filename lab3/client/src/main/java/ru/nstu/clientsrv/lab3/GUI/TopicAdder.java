@@ -111,7 +111,7 @@ public class TopicAdder extends JPanel {
         }
     }
 
-    public ClientGUILeftPanel getParent() {
+    public ClientGUILeftPanel getParentPanel() {
         return parent;
     }
 }

@@ -57,7 +57,7 @@ public class TopicsScrollPanel extends JPanel {
         return buttonGroup;
     }
 
-    public ClientGUILeftPanel getParent() {
+    public ClientGUILeftPanel getParentPanel() {
         return parent;
     }
 
