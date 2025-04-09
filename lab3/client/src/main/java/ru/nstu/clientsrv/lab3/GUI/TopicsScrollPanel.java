@@ -1,8 +1,8 @@
 package ru.nstu.clientsrv.lab3.GUI;
 
 import java.awt.BorderLayout;
+import java.util.ArrayList;
 import java.util.Enumeration;
-import java.util.Vector;
 
 import javax.swing.AbstractButton;
 import javax.swing.BoxLayout;
@@ -15,7 +15,7 @@ public class TopicsScrollPanel extends JPanel {
     private final JScrollPane jScrollPane;
     private final JPanel topicsPanel;
     private final ButtonGroup buttonGroup;
-    private final Vector<TopicRadioButton> topicRadioButtons;
+    private final ArrayList<TopicRadioButton> topicRadioButtons;
 
     public TopicsScrollPanel(ClientGUILeftPanel parent) {
         this.parent = parent;
@@ -32,7 +32,7 @@ public class TopicsScrollPanel extends JPanel {
         buttonGroup = new ButtonGroup();
 
         add(jScrollPane, BorderLayout.CENTER);
-        topicRadioButtons = new Vector<>();
+        topicRadioButtons = new ArrayList<>();
     }
 
     public String getSelectedTopic() {
@@ -42,7 +42,7 @@ public class TopicsScrollPanel extends JPanel {
                 && buttons.hasMoreElements(); index++) {
             AbstractButton button = buttons.nextElement();
             if (button.isSelected())
-                selectedTopic = topicRadioButtons.elementAt(index).getTopic();
+                selectedTopic = topicRadioButtons.get(index).getTopic();
         }
         return selectedTopic;
     }
