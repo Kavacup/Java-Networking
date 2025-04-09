@@ -32,17 +32,14 @@ public class ServerTopics implements IMessage {
 
     @Override
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
-        boolean isConnected = clientSideHandler.isConnected();
-        if (isConnected) {
-            IClientApp clientApp = clientSideHandler.getParent();
-            String prevTopicName = clientApp.getSelectedTopic();
-            List<Topic> list = new ArrayList<>(topics.getTopics());
-            Collections.sort(list);
-            boolean hasPreviousTopic = hasPreviousTopic(prevTopicName);
-            clientApp.showTopics(list);
-            if (hasPreviousTopic)
-                clientApp.setSelectedTopic(prevTopicName);
-        }
+        IClientApp clientApp = clientSideHandler.getParent();
+        String prevTopicName = clientApp.getSelectedTopic();
+        List<Topic> list = new ArrayList<>(topics.getTopics());
+        Collections.sort(list);
+        boolean hasPreviousTopic = hasPreviousTopic(prevTopicName);
+        clientApp.showTopics(list);
+        if (hasPreviousTopic)
+            clientApp.setSelectedTopic(prevTopicName);
     }
 
     @Override

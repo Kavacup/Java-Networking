@@ -22,9 +22,8 @@ import ru.nstu.clientsrv.lab3.messages.messagetypes.ClientConnect;
 
 public class ClientSideHandler implements Runnable, IClientSideHandler {
     private DatagramSocket socket;
-    private final byte buffer[] = new byte[1024];
+    private final byte buffer[] = new byte[4096];
     private final ClientApp parent;
-    private boolean isConnected;
     private boolean shouldRun;
 
     private final String host = "127.0.0.1";
@@ -51,11 +50,11 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
             } catch (ClassNotFoundException e) {
                 e.printStackTrace();
             } catch (IOException e) {
-                isConnected = false;
-                initConnection(); // server died
+                e.printStackTrace();
+                initConnection(); // server is dead
             }
         }
-        disconnectFromServer();
+        closeSocket();
     }
 
     @Override
@@ -88,15 +87,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
     }
 
     private void initConnection() {
-        while (!tryToConnect()) {
-            synchronized (this) {
-                try {
-                    this.wait(5000);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        openSocket();
         Client client = parent.getClient();
         ClientConnect initMessage = new ClientConnect(client);
         try {
@@ -105,22 +96,28 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
             e.printStackTrace();
         }
     }
+    private void openSocket() {
+        while (!tryOpenSocket()) {
+            synchronized (this) {
+                try {
+                    this.wait(500);
+                } catch (InterruptedException e) {
+                }
+            }
+        }
+    }
 
-    private boolean connectToServer() {
+    private boolean tryOpenSocket() {
         try {
             socket = new DatagramSocket();
         } catch (SocketException e) {
-            e.printStackTrace();
             return false;
         }
         return true;
     }
 
-    private void disconnectFromServer() {
-        if (isConnected) {
-            socket.close();
-            isConnected = false;
-        }
+    private void closeSocket() {
+        socket.close();
     }
 
     @Override
@@ -134,23 +131,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
     }
 
     @Override
-    public boolean isConnected() {
-        return isConnected;
-    }
-
-    @Override
     public void setShouldRun(boolean shouldRun) {
         this.shouldRun = shouldRun;
-    }
-
-    public boolean isShouldRun() {
-        return shouldRun;
-    }
-
-    @Override
-    public boolean tryToConnect() {
-        if (!isConnected)
-            isConnected = connectToServer();
-        return isConnected;
     }
 }

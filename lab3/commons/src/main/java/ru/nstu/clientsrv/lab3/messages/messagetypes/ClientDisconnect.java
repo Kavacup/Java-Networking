@@ -23,10 +23,7 @@ public class ClientDisconnect implements IMessage {
 
     @Override
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
-        boolean isConnected = clientSideHandler.isConnected();
-        if (isConnected) {
-            clientSideHandler.sendObject(this);
-        }
+        clientSideHandler.sendObject(this);
         clientSideHandler.setShouldRun(false);
     }
 

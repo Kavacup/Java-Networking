@@ -28,11 +28,8 @@ public class ServerTopicMessage implements IMessage {
 
     @Override
     public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
-        boolean isConnected = clientSideHandler.isConnected();
-        if (isConnected) {
-            IClientApp clientApp = clientSideHandler.getParent();
-            clientApp.receiveMessage(clientMessage);
-        }
+        IClientApp clientApp = clientSideHandler.getParent();
+        clientApp.receiveMessage(clientMessage);
     }
 
     @Override
