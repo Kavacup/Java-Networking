@@ -7,7 +7,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
-import java.io.Serializable;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
@@ -65,9 +64,8 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     }
 
     @Override
-    public void connectClient(String name, InetAddress clientAddress, int clientPort) {
-        Client client = new Client(name, UUID.randomUUID(), clientAddress, clientPort);
-        System.out.println("New client name: " + name + ". ID = " + client.getId());
+    public void connectClient(Client client) {
+        System.out.println("New client name: " + client.getName() + ". ID = " + client.getId());
         if (!storageService.addClient(client)) {
             System.err.println("Client connection failed");
         } else {
@@ -78,7 +76,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void disconnectClient(Client client) throws IOException {
-        Client targetClient = getClientByName(client.getName());
+        Client targetClient = getClientByUUID(client.getId());
         if (targetClient == null)
             return;
         System.err.println("Client disconnected: " + targetClient.getName());
@@ -99,25 +97,9 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     }
 
     @Override
-    public void sendMessage(IMessage type, Serializable message, Client client) throws IOException {
-        Client targetClient = getClientByName(client.getName());
+    public void sendMessage(IMessage type, Client client) throws IOException {
+        Client targetClient = getClientByUUID(client.getId());
         sendObject(type, targetClient);
-        sendObject(message, targetClient);
-    }
-
-    @Override
-    public Client readClient() throws IOException, ClassNotFoundException {
-        return (Client) receiveObject();
-    }
-
-    @Override
-    public ClientMessage readClientMessage() throws IOException, ClassNotFoundException {
-        return (ClientMessage) receiveObject();
-    }
-
-    @Override
-    public Topic readTopic() throws IOException, ClassNotFoundException {
-        return (Topic) receiveObject();
     }
 
     @Override
@@ -135,7 +117,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
             System.err.println("Received invalid topic!");
             return;
         }
-        Client targetClient = getClientByName(client.getName());
+        Client targetClient = getClientByUUID(client.getId());
         storageService.subTopic(targetClient, topic);
     }
 
@@ -145,7 +127,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
             System.err.println("Received invalid topic!");
             return;
         }
-        Client targetClient = getClientByName(client.getName());
+        Client targetClient = getClientByUUID(client.getId());
         storageService.unsubTopic(targetClient, topic);
     }
 
@@ -207,16 +189,15 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     }
 
     @Override
-    public void registerNewClient() throws ClassNotFoundException, IOException {
-        Client client = readClient();
+    public void registerNewClient(Client client) throws ClassNotFoundException, IOException {
         client.setAddress(lastAddress);
         client.setPort(lastPort);
-        connectClient(client.getName(), client.getAddress(), client.getPort()); // Connect (register) new client
+        connectClient(client);
         new ServerTopics(getTopicSet(), client).serverAction(this);
     }
 
     @Override
-    public Client getClientByName(String name) {
-        return storageService.getClientByName(name);
+    public Client getClientByUUID(UUID uuid) {
+        return storageService.getClientByUUID(uuid);
     }
 }

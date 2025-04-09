@@ -44,7 +44,7 @@ public class TopicRadioButton extends JPanel {
         jRadioButton.addItemListener((ItemEvent e) -> {
             IClientSideHandler clientSideHandler = parentApp.getClientSideHandler();
             Topic changingTopic = new Topic(topicLabel.getText());
-            Client thisClient = new Client(parentApp.getUsername());
+            Client thisClient = parentApp.getClient();
             if (jRadioButton.isSelected()) {
                 ClientTopicSub clientTopicSub = new ClientTopicSub(changingTopic, thisClient);
                 try {

@@ -30,29 +30,19 @@ public class ClientTopicSub implements IMessage {
         boolean isConnected = clientSideHandler.isConnected();
         if (isConnected) {
             clientSideHandler.sendObject(this);
-            clientSideHandler.sendObject(this.topic);
         }
     }
 
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
-        Client targetClient = serverSideHandler.getClientByName(client.getName());
+        Client targetClient = serverSideHandler.getClientByUUID(client.getId());
         if (targetClient == null) {
-            skipServerRead(serverSideHandler);
-            return;
+            try {
+                serverSideHandler.registerNewClient(client);
+            } catch (ClassNotFoundException ex) {
+                ex.printStackTrace();
+            }
         }
-
-        try {
-            Topic topic = serverSideHandler.readTopic(); // Read object from input stream
-            serverSideHandler.subTopic(topic, targetClient); // Sub to topic
-        } catch (ClassNotFoundException ex) {
-            System.err.println("ClientTopicSub.serverAction(): Class Not Found Exception: " + ex.getMessage());
-        }
-    }
-
-    private void skipServerRead(IServerSideHandler serverSideHandler) {
-        try {
-            serverSideHandler.readTopic();
-        } catch (Exception ignored) {}
+        serverSideHandler.subTopic(topic, targetClient); // Sub to topic
     }
 }

@@ -21,7 +21,6 @@ public class TopicHandler implements Runnable {
                     topicService.wait();
                 } catch (InterruptedException ignored) {
                 }
-
                 this.sendTopics();
             }
         }

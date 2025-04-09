@@ -35,19 +35,27 @@ public class ServerTopics implements IMessage {
         boolean isConnected = clientSideHandler.isConnected();
         if (isConnected) {
             IClientApp clientApp = clientSideHandler.getParent();
-            try {
-                TopicSet set = (TopicSet) clientSideHandler.receiveObject();
-                List<Topic> list = new ArrayList<>(set.getTopics());
-                Collections.sort(list);
-                clientApp.showTopics(list);
-            } catch (ClassNotFoundException | IOException e) {
-                e.printStackTrace();
-            }
+            String prevTopicName = clientApp.getSelectedTopic();
+            List<Topic> list = new ArrayList<>(topics.getTopics());
+            Collections.sort(list);
+            boolean hasPreviousTopic = hasPreviousTopic(prevTopicName);
+            clientApp.showTopics(list);
+            if (hasPreviousTopic)
+                clientApp.setSelectedTopic(prevTopicName);
         }
     }
 
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
-        serverSideHandler.sendMessage(this, this.topics, client); // Send TopicSet object
+        serverSideHandler.sendMessage(this, client);
+    }
+
+    private boolean hasPreviousTopic(String prev) {
+        for (Topic topic : topics.getTopics()) {
+            if (topic.toString().equals(prev)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

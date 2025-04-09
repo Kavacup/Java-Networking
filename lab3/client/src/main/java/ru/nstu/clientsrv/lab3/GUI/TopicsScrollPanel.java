@@ -47,6 +47,13 @@ public class TopicsScrollPanel extends JPanel {
         return selectedTopic;
     }
 
+    protected void setSelectedTopic(String topic) {
+        for (TopicRadioButton topicRadioButton : topicRadioButtons) {
+            if (topicRadioButton.getTopic().equals(topic))
+                topicRadioButton.getJRadioButton().setSelected(true);
+        }
+    }
+
     public void addTopic(TopicRadioButton topicRadioButton) {
         topicsPanel.add(topicRadioButton);
         buttonGroup.add(topicRadioButton.getJRadioButton());

@@ -1,8 +1,7 @@
 package ru.nstu.clientsrv.lab3.messages.interfaces.server;
 
 import java.io.IOException;
-import java.io.Serializable;
-import java.net.InetAddress;
+import java.util.UUID;
 
 import ru.nstu.clientsrv.lab3.messages.entities.Client;
 import ru.nstu.clientsrv.lab3.messages.entities.ClientMessage;
@@ -11,17 +10,11 @@ import ru.nstu.clientsrv.lab3.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab3.messages.interfaces.IMessage;
 
 public interface IServerSideHandler {
-    public void connectClient(String name, InetAddress clientAddress, int clientPort);
+    public void connectClient(Client client);
 
     public void disconnectClient(Client client) throws IOException;
 
-    public void sendMessage(IMessage type, Serializable message, Client client) throws IOException;
-
-    public Client readClient() throws IOException, ClassNotFoundException;
-
-    public ClientMessage readClientMessage() throws IOException, ClassNotFoundException;
-
-    public Topic readTopic() throws IOException, ClassNotFoundException;
+    public void sendMessage(IMessage type, Client client) throws IOException;
 
     public boolean addTopic(Topic topic);
 
@@ -39,7 +32,7 @@ public interface IServerSideHandler {
 
     public void sendObject(Object object, Client client) throws IOException;
 
-    public void registerNewClient() throws ClassNotFoundException, IOException;
+    public void registerNewClient(Client client) throws ClassNotFoundException, IOException;
 
-    public Client getClientByName(String name);
+    public Client getClientByUUID(UUID uuid);
 }

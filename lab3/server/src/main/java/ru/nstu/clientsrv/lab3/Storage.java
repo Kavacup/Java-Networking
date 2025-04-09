@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import ru.nstu.clientsrv.lab3.messages.entities.Client;
 import ru.nstu.clientsrv.lab3.messages.entities.Topic;
@@ -51,10 +52,10 @@ public class Storage {
         return true;
     }
 
-    public Client getClientByName(String name) {
+    public Client getClientByUUID(UUID uuid) {
         synchronized (this) {
             for (var client : clients) {
-                if (client.getName().equals(name)) {
+                if (client.getId().equals(uuid)) {
                     return client;
                 }
             }

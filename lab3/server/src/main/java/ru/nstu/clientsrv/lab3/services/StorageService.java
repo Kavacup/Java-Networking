@@ -1,6 +1,7 @@
 package ru.nstu.clientsrv.lab3.services;
 
 import java.util.Set;
+import java.util.UUID;
 
 import ru.nstu.clientsrv.lab3.Storage;
 import ru.nstu.clientsrv.lab3.messages.entities.Client;
@@ -21,8 +22,8 @@ public class StorageService {
         return storage.removeClient(client);
     }
 
-    public Client getClientByName(String name) {
-        return storage.getClientByName(name);
+    public Client getClientByUUID(UUID uuid) {
+        return storage.getClientByUUID(uuid);
     }
 
     public boolean addTopic(Topic topic) {

@@ -35,11 +35,11 @@ public class MessageSenderField extends JPanel {
             String message = getMessage();
             clearMessage();
             ClientApp clientApp = parent.getParentApp();
-            String user = clientApp.getUsername();
+            Client thisClient = clientApp.getClient();
+            String user = thisClient.getName();
             String topic = clientApp.getSelectedTopic();
 
             ClientMessage clientMessage = clientApp.formMessage(message, user, topic);
-            Client thisClient = new Client(user);
             ClientTopicMessage clientTopicMessage = new ClientTopicMessage(clientMessage, thisClient);
             try {
                 clientTopicMessage.clientAction(clientApp.getClientSideHandler());

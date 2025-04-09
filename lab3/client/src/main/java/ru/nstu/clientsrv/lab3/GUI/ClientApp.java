@@ -6,6 +6,7 @@ import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.UUID;
 
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
@@ -24,6 +25,7 @@ public class ClientApp extends JFrame implements IClientApp {
     private IClientSideHandler clientSideHandler;
     private final LinkedList<ClientMessage> shownMessages; // implements queue
     private final int maxMessagesAmount = 5;
+    private final UUID uuid;
 
     public ClientApp() {
         super("Client");
@@ -31,7 +33,7 @@ public class ClientApp extends JFrame implements IClientApp {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                Client thisClient = new Client(getUsername());
+                Client thisClient = getClient();
                 ClientDisconnect endMessage = new ClientDisconnect(thisClient);
                 try {
                     endMessage.clientAction(clientSideHandler);
@@ -55,6 +57,15 @@ public class ClientApp extends JFrame implements IClientApp {
         this.setVisible(true);
 
         shownMessages = new LinkedList<>();
+        uuid = UUID.randomUUID();
+    }
+
+    public UUID getUuid() {
+        return uuid;
+    }
+
+    public Client getClient() {
+        return new Client(getUsername(), getUuid());
     }
 
     public void showMessages() {
@@ -99,10 +110,17 @@ public class ClientApp extends JFrame implements IClientApp {
     public String getUsername() {
         String username = getClientGUILeftPanel().getUserNamePicker().getUsername();
         if (username.isEmpty())
-            username = "Anonymous"; // why if unique
+            username = "Anonymous";
         return username;
     }
 
+    @Override
+    public void setSelectedTopic(String topicName) {
+        TopicsScrollPanel topicsScrollPanel = getClientGUILeftPanel().getTopicsScrollPanel();
+        topicsScrollPanel.setSelectedTopic(topicName);
+    }
+
+    @Override
     public String getSelectedTopic() {
         String topic = getClientGUILeftPanel().getTopicsScrollPanel().getSelectedTopic();
         if (topic == null)

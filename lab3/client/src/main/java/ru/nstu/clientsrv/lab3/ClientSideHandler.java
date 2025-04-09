@@ -43,17 +43,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
     @Override
     public void run() {
-        while (parent.getUsername().equals("Anonymous")) {
-            synchronized (this) {
-                try {
-                    this.wait();
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
         initConnection();
-
         while (shouldRun) {
             try {
                 IMessage serverMessage = (IMessage) receiveObject();
@@ -107,7 +97,8 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
                 }
             }
         }
-        ClientConnect initMessage = new ClientConnect(new Client(parent.getUsername()));
+        Client client = parent.getClient();
+        ClientConnect initMessage = new ClientConnect(client);
         try {
             initMessage.clientAction(this);
         } catch (IOException e) {

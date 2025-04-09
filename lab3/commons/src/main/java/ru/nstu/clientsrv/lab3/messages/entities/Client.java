@@ -39,7 +39,9 @@ public class Client implements Serializable {
         return clInetAddress;
     }
 
-    public int getPort() { return port; }
+    public int getPort() {
+        return port;
+    }
 
     public void setPort(int port) {
         this.port = port;
@@ -51,6 +53,6 @@ public class Client implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, uuid);
+        return Objects.hash(uuid);
     }
 }

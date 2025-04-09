@@ -102,7 +102,7 @@ public class TopicAdder extends JPanel {
 
         ClientApp parentApp = parent.getParentFrame();
         IClientSideHandler clientSideHandler = parentApp.getClientSideHandler();
-        Client thisClient = new Client(parentApp.getUsername());
+        Client thisClient = parentApp.getClient();
         ClientTopicAdd clientTopicAdd = new ClientTopicAdd(topic, thisClient);
         try {
             clientTopicAdd.clientAction(clientSideHandler);

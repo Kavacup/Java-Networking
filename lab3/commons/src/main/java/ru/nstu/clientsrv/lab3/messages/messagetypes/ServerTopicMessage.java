@@ -31,17 +31,12 @@ public class ServerTopicMessage implements IMessage {
         boolean isConnected = clientSideHandler.isConnected();
         if (isConnected) {
             IClientApp clientApp = clientSideHandler.getParent();
-            try {
-                ClientMessage message = (ClientMessage) clientSideHandler.receiveObject();
-                clientApp.receiveMessage(message);
-            } catch (ClassNotFoundException | IOException e) {
-                e.printStackTrace();
-            }
+            clientApp.receiveMessage(clientMessage);
         }
     }
 
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
-        serverSideHandler.sendMessage(this, this.clientMessage, client);
+        serverSideHandler.sendMessage(this, client);
     }
 }

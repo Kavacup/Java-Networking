@@ -30,32 +30,21 @@ public class ClientTopicAdd implements IMessage {
         boolean isConnected = clientSideHandler.isConnected();
         if (isConnected) {
             clientSideHandler.sendObject(this);
-            clientSideHandler.sendObject(this.messageTopic);
         }
     }
 
     @Override
     public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
-        Client targetClient = serverSideHandler.getClientByName(client.getName());
+        Client targetClient = serverSideHandler.getClientByUUID(client.getId());
         if (targetClient == null) {
-            skipServerRead(serverSideHandler);
-            return;
-        }
-
-        try {
-            Topic topic = serverSideHandler.readTopic(); // Read object from input stream
-            if (serverSideHandler.addTopic(topic)) { // Add topic
-                serverSideHandler.registerNewTopic(topic);
+            try {
+                serverSideHandler.registerNewClient(client);
+            } catch (ClassNotFoundException e) {
+                e.printStackTrace();
             }
-        } catch (ClassNotFoundException ex) {
-            System.err.println("ClientTopicAdd.serverAction(): Class Not Found Exception: " + ex.getMessage());
         }
-    }
-
-    private void skipServerRead(IServerSideHandler serverSideHandler) {
-        try {
-            serverSideHandler.readTopic();
-        } catch (Exception ignored) {
+        if (serverSideHandler.addTopic(messageTopic)) {
+            serverSideHandler.registerNewTopic(messageTopic);
         }
     }
 }

@@ -9,4 +9,8 @@ public interface IClientApp {
     public void receiveMessage(ClientMessage clientMessage);
 
     public void showTopics(Collection<Topic> topics);
+
+    public String getSelectedTopic();
+
+    public void setSelectedTopic(String topicName);
 }
