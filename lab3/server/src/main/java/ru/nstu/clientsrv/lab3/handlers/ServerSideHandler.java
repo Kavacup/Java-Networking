@@ -38,6 +38,9 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     private InetAddress lastAddress = null;
     private int lastPort = 0;
 
+    private final double DAMAGE_PROBABILITY = 0.1;
+    private final double DAMAGE_FACTOR = 0.1;
+
     public ServerSideHandler(
             DatagramSocket socket,
             StorageService storageService,
@@ -164,7 +167,7 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     public Object receiveObject() throws IOException, ClassNotFoundException {
         DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
         socket.receive(packet);
-        damageBuffer(0.1, 0.8);
+        damageBuffer(DAMAGE_PROBABILITY, DAMAGE_FACTOR);
         lastAddress = packet.getAddress();
         lastPort = packet.getPort();
         try {
