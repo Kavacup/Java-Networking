@@ -12,6 +12,7 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
@@ -50,17 +51,19 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
 
     @Override
     public void run() {
-        try (socket) {
-            while (!shouldStop) {
+        while (!shouldStop) {
+            try {
                 IMessage message = (IMessage) receiveObject();
-                message.serverAction(this);
+                if (message != null) {
+                    message.serverAction(this);
+                }
+            } catch (ClassNotFoundException e) {
+                System.err.println("Failed to resolve class: " + e.getMessage());
+            } catch (IOException e) {
+                e.printStackTrace();
             }
-            disconnectAllClients();
-        } catch (ClassNotFoundException e) {
-            System.err.println("Failed to resolve class: " + e.getMessage());
-        } catch (IOException e) {
-            e.printStackTrace();
         }
+        disconnectAllClients();
     }
 
     @Override
@@ -161,9 +164,15 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
     public Object receiveObject() throws IOException, ClassNotFoundException {
         DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
         socket.receive(packet);
+        damageBuffer(0.1, 0.8);
         lastAddress = packet.getAddress();
         lastPort = packet.getPort();
-        return readObject();
+        try {
+            return readObject();
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Corrupted or unreadable message received: " + e.getMessage());
+            return null;
+        }
     }
 
     private Object readObject() throws IOException, ClassNotFoundException {
@@ -173,6 +182,18 @@ public class ServerSideHandler implements Runnable, IServerSideHandler {
             object = is.readObject();
         }
         return object;
+    }
+
+    private void damageBuffer(double probability, double factor) {
+        Random random = new Random();
+        boolean isDamage = random.nextDouble(0, 1) <= probability;
+        if (!isDamage)
+            return;
+        for (int i = 0; i < buffer.length; i++) {
+            if (random.nextDouble(0, 1) <= factor) {
+                buffer[i] = 0;
+            }
+        }
     }
 
     @Override
