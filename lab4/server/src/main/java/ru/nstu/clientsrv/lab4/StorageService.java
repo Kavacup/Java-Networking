@@ -1,0 +1,34 @@
+package ru.nstu.clientsrv.lab4;
+
+import java.util.Set;
+
+import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab4.messages.entities.Topic;
+
+public class StorageService {
+    private final Storage storage;
+
+    public StorageService(Storage storage) {
+        this.storage = storage;
+    }
+
+    public boolean addTopic(Topic topic) {
+        return storage.addTopic(topic);
+    }
+
+    public boolean removeTopic(Topic topic) {
+        return storage.removeTopic(topic);
+    }
+
+    public Set<ClientMessage> getAllMessagesOfTopic(Topic topic) {
+        return storage.getAllMessagesOfTopic(topic);
+    }
+
+    public Set<Topic> getTopics() {
+        return storage.getTopics();
+    }
+
+    public void newMessage(ClientMessage message) {
+        storage.newMessage(message);
+    }
+}

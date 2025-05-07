@@ -4,63 +4,17 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
-import ru.nstu.clientsrv.lab4.messages.entities.Client;
+import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 
 public class Storage {
-    private final Set<Client> clients; // Active clients
     private final Set<Topic> topics; // Existing topics
-    private final Map<Client, Set<Topic>> clientToTopicsMap; // Client -> Topics (All topics of given client)
-    private final Map<Topic, Set<Client>> topicToClientsMap; // Topic -> Clients (All clients with given topic)
+    private final Map<Topic, Set<ClientMessage>> topicToMessagesMap; // Topic -> Messages (All messages of given topic)
 
     public Storage() {
-        this.clients = new HashSet<>();
         this.topics = new HashSet<>();
-        this.clientToTopicsMap = new HashMap<>();
-        this.topicToClientsMap = new HashMap<>();
-    }
-
-    public boolean addClient(Client client) {
-        synchronized (this) {
-            if (clients.contains(client)) {
-                return false;
-            }
-
-            clients.add(client);
-            clientToTopicsMap.put(client, new HashSet<>());
-        }
-
-        return true;
-    }
-
-    public boolean removeClient(Client client) {
-        synchronized (this) {
-            if (!clients.contains(client)) {
-                return false;
-            }
-
-            clients.remove(client);
-
-            for (var topic : clientToTopicsMap.get(client)) {
-                topicToClientsMap.get(topic).remove(client);
-            }
-            clientToTopicsMap.remove(client);
-        }
-
-        return true;
-    }
-
-    public Client getClientByUUID(UUID uuid) {
-        synchronized (this) {
-            for (var client : clients) {
-                if (client.getId().equals(uuid)) {
-                    return client;
-                }
-            }
-        }
-        return null;
+        this.topicToMessagesMap = new HashMap<>();
     }
 
     public boolean addTopic(Topic topic) {
@@ -68,11 +22,9 @@ public class Storage {
             if (topics.contains(topic)) {
                 return false;
             }
-
             topics.add(topic);
-            topicToClientsMap.put(topic, new HashSet<>());
+            topicToMessagesMap.put(topic, new HashSet<>());
         }
-
         return true;
     }
 
@@ -81,62 +33,36 @@ public class Storage {
             if (!topics.contains(topic)) {
                 return false;
             }
-
             topics.remove(topic);
-
-            for (var client : topicToClientsMap.get(topic)) {
-                clientToTopicsMap.get(client).remove(topic);
-            }
-            topicToClientsMap.remove(topic);
+            topicToMessagesMap.remove(topic);
         }
-
         return true;
     }
 
-    public boolean subTopic(Client client, Topic topic) {
-        synchronized (this) {
-            if (!topics.contains(topic) || !clients.contains(client)) {
-                return false;
-            }
-
-            clientToTopicsMap.get(client).add(topic);
-            topicToClientsMap.get(topic).add(client);
-        }
-
-        return true;
-    }
-
-    public boolean unsubTopic(Client client, Topic topic) {
-        synchronized (this) {
-            if (!topics.contains(topic) || !clients.contains(client)) {
-                return false;
-            }
-
-            clientToTopicsMap.get(client).remove(topic);
-            topicToClientsMap.get(topic).remove(client);
-        }
-
-        return true;
-    }
-
-    public Set<Client> getAllClientsOfTopic(Topic topic) {
+    public Set<ClientMessage> getAllMessagesOfTopic(Topic topic) {
         if (topic.equals(new Topic("General"))) {
-            return new HashSet<>(clients);
+            return getAllMessages();
         }
 
         if (!topics.contains(topic)) {
             return new HashSet<>();
         }
 
-        Set<Client> result = new HashSet<>();
+        Set<ClientMessage> result = new HashSet<>();
         synchronized (this) {
             for (short i = 0; i < topic.getLevel(); i++) {
-                var set = topicToClientsMap.get(new Topic(topic.getLevelN((short) (i + 1))));
+                var set = topicToMessagesMap.get(new Topic(topic.getLevelN((short) (i + 1))));
                 if (set != null) {
                     result.addAll(set);
                 }
             }
             return result;
+        }
+    }
+
+    public Set<ClientMessage> getAllMessages() {
+        synchronized (this) {
+            return new HashSet<>(topicToMessagesMap.values().stream().flatMap(Set::stream).toList());
         }
     }
 
@@ -146,9 +72,10 @@ public class Storage {
         }
     }
 
-    public Set<Client> getAllClients() {
+    public void newMessage(ClientMessage message) {
+        Topic topic = message.getTopic();
         synchronized (this) {
-            return new HashSet<>(clients);
+            topicToMessagesMap.get(topic).add(message);
         }
     }
 }
