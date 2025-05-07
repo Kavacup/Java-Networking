@@ -2,6 +2,7 @@ package ru.nstu.clientsrv.lab4.messages.entities;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.Objects;
 
 public class ClientMessage implements Serializable {
     private final String message;
@@ -37,5 +38,21 @@ public class ClientMessage implements Serializable {
 
     public Date getDate() {
         return date;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(message, user, topic, date);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (getClass() != obj.getClass())
+            return false;
+        ClientMessage msg = (ClientMessage) obj;
+        return Objects.equals(message, msg.message) &&
+                Objects.equals(user, msg.user) &&
+                Objects.equals(topic, msg.topic) &&
+                Objects.equals(date, msg.date);
     }
 }
