@@ -1,0 +1,38 @@
+package ru.nstu.clientsrv.lab4.messages.messagetypes;
+
+import java.io.IOException;
+
+import ru.nstu.clientsrv.lab4.messages.entities.Client;
+import ru.nstu.clientsrv.lab4.messages.interfaces.IMessage;
+import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientSideHandler;
+import ru.nstu.clientsrv.lab4.messages.interfaces.server.IServerSideHandler;
+
+/**
+ * <h1>Client -> Server</h1>
+ * <h3>Client writes:</h3>
+ * <ul>
+ * <li>ClientConnect</li>
+ * <li>Client</li>
+ * </ul>
+ */
+public class ClientConnect implements IMessage {
+    private final Client client;
+
+    public ClientConnect(Client client) {
+        this.client = client;
+    }
+
+    @Override
+    public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
+        clientSideHandler.sendObject(this);
+    }
+
+    @Override
+    public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
+        try {
+            serverSideHandler.registerNewClient(client);
+        } catch (ClassNotFoundException ex) {
+            System.err.println("ClientConnect.serverAction(): Class Not Found Exception: " + ex.getMessage());
+        }
+    }
+}

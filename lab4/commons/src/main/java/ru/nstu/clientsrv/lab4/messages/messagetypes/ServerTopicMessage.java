@@ -1,0 +1,39 @@
+package ru.nstu.clientsrv.lab4.messages.messagetypes;
+
+import java.io.IOException;
+
+import ru.nstu.clientsrv.lab4.messages.entities.Client;
+import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab4.messages.interfaces.IMessage;
+import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientApp;
+import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientSideHandler;
+import ru.nstu.clientsrv.lab4.messages.interfaces.server.IServerSideHandler;
+
+/**
+ * <h1>Server -> Client</h1>
+ * <h3>Server writes:</h3>
+ * <ul>
+ * <li>ServerTopicMessage</li>
+ * <li>ClientMessage</li>
+ * </ul>
+ */
+public class ServerTopicMessage implements IMessage {
+    private final ClientMessage clientMessage;
+    private final Client client;
+
+    public ServerTopicMessage(ClientMessage clientMessage, Client client) {
+        this.clientMessage = clientMessage;
+        this.client = client;
+    }
+
+    @Override
+    public void clientAction(IClientSideHandler clientSideHandler) throws IOException {
+        IClientApp clientApp = clientSideHandler.getParent();
+        clientApp.receiveMessage(clientMessage);
+    }
+
+    @Override
+    public void serverAction(IServerSideHandler serverSideHandler) throws IOException {
+        serverSideHandler.sendMessage(this, client);
+    }
+}
