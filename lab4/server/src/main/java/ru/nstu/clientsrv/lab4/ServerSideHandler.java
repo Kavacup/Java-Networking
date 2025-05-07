@@ -11,12 +11,14 @@ import com.google.gson.Gson;
 
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
+import ru.nstu.clientsrv.lab4.messages.entities.TopicSet;
 
 public class ServerSideHandler {
     private static StorageService storageService;
 
     static Object getTopics(Request request, Response response) {
-        return new Gson().toJson(new ObjectWrapper(storageService.getTopics()));
+        TopicSet topics = new TopicSet(storageService.getTopics());
+        return new Gson().toJson(new ObjectWrapper(topics));
     }
 
     static Object newTopic(Request request, Response response) {
