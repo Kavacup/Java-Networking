@@ -10,10 +10,12 @@ import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 
 public class Storage {
     private final Set<Topic> topics; // Existing topics
+    private final Map<String, Boolean> topicsUTD; // token -> isTopicUpdated
     private final Map<Topic, Set<ClientMessage>> topicToMessagesMap; // Topic -> Messages (All messages of given topic)
 
     public Storage() {
         this.topics = new HashSet<>();
+        this.topicsUTD = new HashMap<>();
         this.topicToMessagesMap = new HashMap<>();
     }
 
@@ -24,6 +26,7 @@ public class Storage {
             }
             topics.add(topic);
             topicToMessagesMap.put(topic, new HashSet<>());
+            invalidateAllTopics();
         }
         return true;
     }
@@ -35,6 +38,7 @@ public class Storage {
             }
             topics.remove(topic);
             topicToMessagesMap.remove(topic);
+            invalidateAllTopics();
         }
         return true;
     }
@@ -72,10 +76,41 @@ public class Storage {
         }
     }
 
+    public Set<Topic> getTopics(String token) {
+        Set<Topic> result = null;
+        synchronized (this) {
+            if (topicsUTD.containsKey(token)) {
+                boolean isUpdated = topicsUTD.get(token);
+                if (!isUpdated) {
+                    topicsUTD.put(token, true);
+                    result = getTopics();
+                }
+            } else {
+                topicsUTD.put(token, true);
+                result = getTopics();
+            }
+        }
+        return result;
+    }
+
     public void newMessage(ClientMessage message) {
         Topic topic = message.getTopic();
         synchronized (this) {
             topicToMessagesMap.get(topic).add(message);
+        }
+    }
+
+    private void invalidateTokenTopics(String token) {
+        synchronized (this) {
+            topicsUTD.put(token, false);
+        }
+    }
+
+    private void invalidateAllTopics() {
+        synchronized (this) {
+            for (String token : topicsUTD.keySet()) {
+                invalidateTokenTopics(token);
+            }
         }
     }
 }

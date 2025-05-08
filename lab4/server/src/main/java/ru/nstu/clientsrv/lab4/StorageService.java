@@ -28,6 +28,10 @@ public class StorageService {
         return storage.getTopics();
     }
 
+    public Set<Topic> getTopics(String token) {
+        return storage.getTopics(token);
+    }
+
     public void newMessage(ClientMessage message) {
         storage.newMessage(message);
     }

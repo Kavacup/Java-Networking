@@ -67,13 +67,17 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
             String token = parent.getClient().getId().toString();
             Response<ObjectWrapper> response = clientRestAPIservice.getTopics(token).execute();
             TopicSet topics = (TopicSet) response.body().get();
-            String prevTopicName = parent.getSelectedTopic();
-            List<Topic> list = new ArrayList<>(topics.getTopics());
-            Collections.sort(list);
-            boolean hasPreviousTopic = hasPreviousTopic(list, prevTopicName);
-            parent.showTopics(list);
-            if (hasPreviousTopic)
-                parent.setSelectedTopic(prevTopicName);
+            Set<Topic> topicsSet = topics.getTopics();
+            if (!topicsSet.isEmpty()) { // JSON doen't allow null values or smth idk, possible data loss in case of no
+                                        // topics
+                String prevTopicName = parent.getSelectedTopic();
+                List<Topic> list = new ArrayList<>(topicsSet);
+                Collections.sort(list);
+                boolean hasPreviousTopic = hasPreviousTopic(list, prevTopicName);
+                parent.showTopics(list);
+                if (hasPreviousTopic)
+                    parent.setSelectedTopic(prevTopicName);
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }

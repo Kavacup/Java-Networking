@@ -20,7 +20,10 @@ public class ServerSideHandler {
     private static StorageService storageService;
 
     static Object getTopics(Request request, Response response) {
-        Set<Topic> topics = storageService.getTopics();
+        String token = request.headers("SessionToken");
+        if (token == null)
+            return null;
+        Set<Topic> topics = storageService.getTopics(token);
         TopicSet topicsSet = new TopicSet(topics);
         return new Gson().toJson(new ObjectWrapper(topicsSet));
     }
