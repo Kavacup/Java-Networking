@@ -1,34 +1,33 @@
 package ru.nstu.clientsrv.lab4;
 
-import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetSocketAddress;
-import java.net.SocketAddress;
-import java.net.SocketException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
 
+import retrofit2.Response;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
 import ru.nstu.clientsrv.lab4.GUI.ClientApp;
-import ru.nstu.clientsrv.lab4.messages.entities.Client;
-import ru.nstu.clientsrv.lab4.messages.interfaces.IMessage;
-import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientApp;
+import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
+import ru.nstu.clientsrv.lab4.messages.entities.Topic;
+import ru.nstu.clientsrv.lab4.messages.entities.TopicSet;
+import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientRestAPI;
 import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientSideHandler;
-import ru.nstu.clientsrv.lab4.messages.messagetypes.ClientConnect;
 
 public class ClientSideHandler implements Runnable, IClientSideHandler {
-    private DatagramSocket socket;
-    private final byte buffer[] = new byte[4096];
     private final ClientApp parent;
     private boolean shouldRun;
 
-    private final String host = "127.0.0.1";
-    private final int port = 3232;
-    private final SocketAddress socketAddress = new InetSocketAddress(host, port);
+    private final String host = "localhost";
+    private final int port = 4567;
+
+    private Retrofit retrofit;
+    private IClientRestAPI clientRestAPIservice;
+    private final int pollingTime = 5000;
 
     public ClientSideHandler(ClientApp parent) {
         assert parent != null;
@@ -45,94 +44,90 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
         initConnection();
         while (shouldRun) {
             try {
-                IMessage serverMessage = (IMessage) receiveObject();
-                serverMessage.clientAction(this);
-            } catch (ClassNotFoundException e) {
+                pollTopics();
+                pollMessages();
+                Thread.sleep(pollingTime);
+            } catch (InterruptedException e) {
                 e.printStackTrace();
-            } catch (IOException e) {
-                e.printStackTrace();
-                initConnection(); // server is dead
             }
-        }
-        closeSocket();
-    }
-
-    @Override
-    public Object receiveObject() throws IOException, ClassNotFoundException {
-        DatagramPacket packet = new DatagramPacket(buffer, buffer.length, socketAddress);
-        socket.receive(packet);
-        return readObject();
-    }
-
-    private Object readObject() throws IOException, ClassNotFoundException {
-        Object object;
-        try (ByteArrayInputStream byteStream = new ByteArrayInputStream(buffer);
-                ObjectInputStream is = new ObjectInputStream(new BufferedInputStream(byteStream))) {
-            object = is.readObject();
-        }
-        return object;
-    }
-
-    @Override
-    public void sendObject(Object object) throws IOException {
-        try (ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
-                ObjectOutputStream os = new ObjectOutputStream(new BufferedOutputStream(byteStream))) {
-            os.writeObject(object);
-            os.flush();
-            byte[] sendBuf = byteStream.toByteArray();
-            DatagramPacket packet = new DatagramPacket(
-                    sendBuf, sendBuf.length, socketAddress);
-            socket.send(packet);
         }
     }
 
     private void initConnection() {
-        openSocket();
-        Client client = parent.getClient();
-        ClientConnect initMessage = new ClientConnect(client);
+        retrofit = new Retrofit.Builder()
+                .baseUrl("http://" + host + ":" + port)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+        clientRestAPIservice = retrofit.create(IClientRestAPI.class);
+    }
+
+    private void pollTopics() {
         try {
-            initMessage.clientAction(this);
-        } catch (IOException e) {
+            String token = parent.getClient().getId().toString();
+            Response<ObjectWrapper> response = clientRestAPIservice.getTopics(token).execute();
+            TopicSet topics = (TopicSet) response.body().get();
+            String prevTopicName = parent.getSelectedTopic();
+            List<Topic> list = new ArrayList<>(topics.getTopics());
+            Collections.sort(list);
+            boolean hasPreviousTopic = hasPreviousTopic(list, prevTopicName);
+            parent.showTopics(list);
+            if (hasPreviousTopic)
+                parent.setSelectedTopic(prevTopicName);
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
-    
-    private void openSocket() {
-        while (!tryOpenSocket()) {
-            synchronized (this) {
-                try {
-                    this.wait(500);
-                } catch (InterruptedException e) {
-                }
-            }
-        }
-    }
 
-    private boolean tryOpenSocket() {
+    private void pollMessages() {
         try {
-            socket = new DatagramSocket();
-        } catch (SocketException e) {
-            return false;
+            String token = parent.getClient().getId().toString();
+            String topicName = parent.getSelectedTopic();
+            Response<ObjectWrapper> response = clientRestAPIservice.getMessagesOfTopic(token, topicName).execute();
+            Set<ClientMessage> messages = (Set<ClientMessage>) response.body().get();
+            parent.receiveMessages(messages);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-        return true;
-    }
-
-    private void closeSocket() {
-        socket.close();
-    }
-
-    @Override
-    public IClientApp getParent() {
-        return parent;
-    }
-
-    @Override
-    public byte[] getBuffer() {
-        return buffer;
     }
 
     @Override
     public void setShouldRun(boolean shouldRun) {
         this.shouldRun = shouldRun;
+    }
+
+    @Override
+    public IClientRestAPI getClientRestAPIservice() {
+        return clientRestAPIservice;
+    }
+
+    private boolean hasPreviousTopic(Collection<Topic> topics, String prev) {
+        for (Topic topic : topics) {
+            if (topic.toString().equals(prev)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public void sendTopic(Topic topic) {
+        String token = parent.getClient().getId().toString();
+        String topicName = topic.toString();
+        try {
+            clientRestAPIservice.newTopic(token, topicName).execute();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void sendMessage(ClientMessage clientMessage) {
+        String token = parent.getClient().getId().toString();
+        ObjectWrapper wrapper = new ObjectWrapper(clientMessage);
+        try {
+            clientRestAPIservice.newMessage(token, wrapper).execute();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

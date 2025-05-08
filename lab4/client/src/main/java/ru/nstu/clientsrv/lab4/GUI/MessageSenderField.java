@@ -10,7 +10,7 @@ import javax.swing.JTextField;
 
 import ru.nstu.clientsrv.lab4.messages.entities.Client;
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
-import ru.nstu.clientsrv.lab4.messages.messagetypes.ClientTopicMessage;
+import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientSideHandler;
 
 public class MessageSenderField extends JPanel {
     private final ClientGUIRightPanel parent;
@@ -40,12 +40,8 @@ public class MessageSenderField extends JPanel {
             String topic = clientApp.getSelectedTopic();
 
             ClientMessage clientMessage = clientApp.formMessage(message, user, topic);
-            ClientTopicMessage clientTopicMessage = new ClientTopicMessage(clientMessage, thisClient);
-            try {
-                clientTopicMessage.clientAction(clientApp.getClientSideHandler());
-            } catch (IOException e1) {
-                e1.printStackTrace();
-            }
+            IClientSideHandler clientSideHandler = clientApp.getClientSideHandler();
+            clientSideHandler.sendMessage(clientMessage);
         });
     }
 

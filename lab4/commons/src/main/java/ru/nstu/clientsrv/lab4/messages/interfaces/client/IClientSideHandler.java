@@ -1,15 +1,14 @@
 package ru.nstu.clientsrv.lab4.messages.interfaces.client;
 
-import java.io.IOException;
+import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 
 public interface IClientSideHandler {
-    public byte[] getBuffer();
-
-    public void sendObject(Object object) throws IOException;
-
-    public Object receiveObject() throws IOException, ClassNotFoundException;
-
     public void setShouldRun(boolean shouldRun);
 
-    public IClientApp getParent();
+    public IClientRestAPI getClientRestAPIservice();
+
+    public void sendTopic(Topic topic);
+
+    public void sendMessage(ClientMessage clientMessage);
 }

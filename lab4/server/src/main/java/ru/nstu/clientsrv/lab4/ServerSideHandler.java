@@ -10,6 +10,8 @@ import javax.servlet.http.HttpServletResponse;
 import com.google.gson.Gson;
 
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab4.messages.entities.JEmpty;
+import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import ru.nstu.clientsrv.lab4.messages.entities.TopicSet;
 
@@ -27,7 +29,7 @@ public class ServerSideHandler {
             return null;
         Topic topic = topicWrapper.get();
         storageService.addTopic(topic);
-        return null;
+        return new Gson().toJson(new JEmpty());
     }
 
     static Object getMessagesOfTopic(Request request, Response response) {
@@ -44,13 +46,13 @@ public class ServerSideHandler {
             WrapperDeserializer objDes = new WrapperDeserializer(request, response);
             if (!objDes.isValid())
                 return null;
-            ObjectWrapper objSer = objDes.get();
+            ObjectWrapper objSer = (ObjectWrapper) objDes.get();
             ClientMessage msg = (ClientMessage) objSer.get();
             storageService.newMessage(msg);
         } catch (Exception e) {
             ServerSideHandler.generateHTTPError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
         }
-        return null;
+        return new Gson().toJson(new JEmpty());
     }
 
     static void generateHTTPError(Response response, int code, String message) {

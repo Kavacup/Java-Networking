@@ -11,7 +11,6 @@ import javax.swing.JTextField;
 public class UserNamePicker extends JPanel {
     private final ClientGUILeftPanel parent;
     private final JTextField usernameField;
-    // private final JButton submitButton;
 
     public UserNamePicker(ClientGUILeftPanel parent) {
         this.parent = parent;
@@ -22,7 +21,6 @@ public class UserNamePicker extends JPanel {
 
         usernameField = new JTextField(20);
         usernameField.setText("Anonymous");
-        // submitButton = new JButton("Submit");
 
         JPanel usernamePanel = getUsernamePanel();
         usernamePanel.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -33,9 +31,7 @@ public class UserNamePicker extends JPanel {
         JPanel usernamePanel = new JPanel();
         usernamePanel.setLayout(new BoxLayout(usernamePanel, BoxLayout.X_AXIS));
         formatUsernameField();
-        // formatSubmitButton();
         usernamePanel.add(usernameField);
-        // usernamePanel.add(submitButton);
         return usernamePanel;
     }
 
@@ -44,26 +40,6 @@ public class UserNamePicker extends JPanel {
         usernameField.setPreferredSize(new Dimension(200, 30));
         usernameField.setAlignmentX(Component.LEFT_ALIGNMENT);
     }
-
-    // private void formatSubmitButton() {
-    // submitButton.setAlignmentX(Component.RIGHT_ALIGNMENT);
-    // submitButton.addActionListener(e -> {
-    // acceptUsername();
-    // });
-    // }
-
-    // public void acceptUsername() {
-    // // String username = getUsername();
-    // // if (username.isEmpty())
-    // // return;
-    // // usernameField.setEditable(false);
-    // // submitButton.setEnabled(false);
-    // IClientSideHandler clientSideHandler =
-    // parent.getParentFrame().getClientSideHandler();
-    // synchronized (clientSideHandler) {
-    // clientSideHandler.notify();
-    // }
-    // }
 
     public ClientGUILeftPanel getParentPanel() {
         return parent;

@@ -5,18 +5,11 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ItemEvent;
-import java.io.IOException;
 
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.border.EmptyBorder;
-
-import ru.nstu.clientsrv.lab4.messages.entities.Client;
-import ru.nstu.clientsrv.lab4.messages.entities.Topic;
-import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientSideHandler;
-import ru.nstu.clientsrv.lab4.messages.messagetypes.ClientTopicSub;
-import ru.nstu.clientsrv.lab4.messages.messagetypes.ClientTopicUnsub;
 
 public class TopicRadioButton extends JPanel {
     private final JRadioButton jRadioButton;
@@ -42,24 +35,7 @@ public class TopicRadioButton extends JPanel {
         add(jRadioButton, gridBagConstraints);
 
         jRadioButton.addItemListener((ItemEvent e) -> {
-            IClientSideHandler clientSideHandler = parentApp.getClientSideHandler();
-            Topic changingTopic = new Topic(topicLabel.getText());
-            Client thisClient = parentApp.getClient();
-            if (jRadioButton.isSelected()) {
-                ClientTopicSub clientTopicSub = new ClientTopicSub(changingTopic, thisClient);
-                try {
-                    clientTopicSub.clientAction(clientSideHandler);
-                } catch (IOException e1) {
-                    e1.printStackTrace();
-                }
-            } else {
-                ClientTopicUnsub clientTopicUnsub = new ClientTopicUnsub(changingTopic, thisClient);
-                try {
-                    clientTopicUnsub.clientAction(clientSideHandler);
-                } catch (IOException e1) {
-                    e1.printStackTrace();
-                }
-            }
+            // TODO force re-poll of messages
         });
     }
 

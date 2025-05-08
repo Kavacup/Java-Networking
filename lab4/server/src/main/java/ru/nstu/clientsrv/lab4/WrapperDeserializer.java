@@ -3,6 +3,7 @@ package ru.nstu.clientsrv.lab4;
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 
+import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
 import spark.Request;
 import spark.Response;
 

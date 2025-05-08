@@ -1,9 +1,6 @@
 package ru.nstu.clientsrv.lab4.GUI;
 
 import java.awt.Dimension;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.io.IOException;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.UUID;
@@ -15,34 +12,18 @@ import javax.swing.JPanel;
 import ru.nstu.clientsrv.lab4.messages.entities.Client;
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
-import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientApp;
 import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientSideHandler;
-import ru.nstu.clientsrv.lab4.messages.messagetypes.ClientDisconnect;
 
-public class ClientApp extends JFrame implements IClientApp {
+public class ClientApp extends JFrame {
     private final ClientGUILeftPanel clientGUILeftPanel;
     private final ClientGUIRightPanel clientGUIRightPanel;
     private IClientSideHandler clientSideHandler;
     private final LinkedList<ClientMessage> shownMessages; // implements queue
-    private final int maxMessagesAmount = 5;
     private final UUID uuid;
 
     public ClientApp() {
         super("Client");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
-                Client thisClient = getClient();
-                ClientDisconnect endMessage = new ClientDisconnect(thisClient);
-                try {
-                    endMessage.clientAction(clientSideHandler);
-                } catch (IOException e1) {
-                    e1.printStackTrace();
-                }
-                super.windowClosing(e);
-            }
-        });
 
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.X_AXIS));
@@ -79,7 +60,6 @@ public class ClientApp extends JFrame implements IClientApp {
         inboxPanel.repaint();
     }
 
-    @Override
     public void showTopics(Collection<Topic> topics) { // received from server once?
         TopicsScrollPanel topicsScrollPanel = clientGUILeftPanel.getTopicsScrollPanel();
         topicsScrollPanel.getTopicsPanel().removeAll();
@@ -97,13 +77,9 @@ public class ClientApp extends JFrame implements IClientApp {
         return clientMessage;
     }
 
-    @Override
-    public void receiveMessage(ClientMessage clientMessage) {
-        int currentSize = shownMessages.size();
-        if (currentSize == maxMessagesAmount) {
-            shownMessages.removeFirst();
-        }
-        shownMessages.addLast(clientMessage);
+    public void receiveMessages(Collection<ClientMessage> clientMessages) {
+        shownMessages.removeAll(shownMessages);
+        shownMessages.addAll(clientMessages);
         showMessages(); // EXTREAM HYPE
     }
 
@@ -114,13 +90,11 @@ public class ClientApp extends JFrame implements IClientApp {
         return username;
     }
 
-    @Override
     public void setSelectedTopic(String topicName) {
         TopicsScrollPanel topicsScrollPanel = getClientGUILeftPanel().getTopicsScrollPanel();
         topicsScrollPanel.setSelectedTopic(topicName);
     }
 
-    @Override
     public String getSelectedTopic() {
         String topic = getClientGUILeftPanel().getTopicsScrollPanel().getSelectedTopic();
         if (topic == null)

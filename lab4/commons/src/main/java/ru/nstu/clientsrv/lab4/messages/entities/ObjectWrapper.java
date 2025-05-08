@@ -1,4 +1,4 @@
-package ru.nstu.clientsrv.lab4;
+package ru.nstu.clientsrv.lab4.messages.entities;
 
 import com.google.gson.Gson;
 
