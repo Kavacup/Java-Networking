@@ -1,5 +1,6 @@
 package ru.nstu.clientsrv.lab4.messages.interfaces.client;
 
+import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
@@ -7,7 +8,6 @@ import retrofit2.http.POST;
 import retrofit2.http.Query;
 import ru.nstu.clientsrv.lab4.messages.entities.JEmpty;
 import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
-import retrofit2.Call;
 
 public interface IClientRestAPI {
     @GET("/topics/get/")
@@ -21,4 +21,7 @@ public interface IClientRestAPI {
 
     @POST("/messages/add/")
     Call<JEmpty> newMessage(@Header("SessionToken") String token, @Body ObjectWrapper msg);
+
+    @POST("/disconnect/")
+    Call<JEmpty> disconnect(@Header("SessionToken") String token);
 }

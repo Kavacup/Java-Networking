@@ -141,4 +141,15 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
             e.printStackTrace();
         }
     }
+
+    @Override
+    public void disconnect() {
+        shouldRun = false;
+        String token = parent.getClient().getId().toString();
+        try {
+            clientRestAPIservice.disconnect(token).execute();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 }

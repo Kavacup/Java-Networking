@@ -82,4 +82,12 @@ public class ServerSideHandler {
     public static void setStorageService(StorageService storageService) {
         ServerSideHandler.storageService = storageService;
     }
+
+    static Object removeClient(Request request, Response response) {
+        String token = request.headers("SessionToken");
+        if (token == null)
+            return null;
+        storageService.removeClient(token);
+        return new Gson().toJson(new JEmpty());
+    }
 }

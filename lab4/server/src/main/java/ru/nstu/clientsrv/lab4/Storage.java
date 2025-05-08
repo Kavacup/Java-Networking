@@ -187,4 +187,13 @@ public class Storage {
             return messagesUTD.get(token);
         }
     }
+
+    public void removeClient(String token) {
+        synchronized (this) {
+            topicsUTD.remove(token);
+            messagesUTD.remove(token);
+            tokenToTopicMap.remove(token);
+            topicToTokenMap.values().forEach(set -> set.remove(token));
+        }
+    }
 }

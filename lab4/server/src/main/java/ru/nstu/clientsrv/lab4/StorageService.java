@@ -47,4 +47,8 @@ public class StorageService {
     public boolean isMessagesOfTopicUTD(String token, Topic topic) {
         return storage.isMessagesOfTopicUTD(token, topic);
     }
+
+    public void removeClient(String token) {
+        storage.removeClient(token);
+    }
 }

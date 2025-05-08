@@ -1,6 +1,8 @@
 package ru.nstu.clientsrv.lab4.GUI;
 
 import java.awt.Dimension;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowListener;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.UUID;
@@ -24,6 +26,12 @@ public class ClientApp extends JFrame {
     public ClientApp() {
         super("Client");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                clientSideHandler.disconnect();
+            }
+        });
 
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.X_AXIS));

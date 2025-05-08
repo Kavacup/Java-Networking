@@ -11,4 +11,6 @@ public interface IClientSideHandler {
     public void sendTopic(Topic topic);
 
     public void sendMessage(ClientMessage clientMessage);
+
+    public void disconnect();
 }
