@@ -23,6 +23,8 @@ public class ServerSideHandler {
         String token = request.headers("SessionToken");
         if (token == null)
             return null;
+        if (storageService.isUpToDate(token))
+            return null;
         Set<Topic> topics = storageService.getTopics(token);
         TopicSet topicsSet = new TopicSet(topics);
         return new Gson().toJson(new ObjectWrapper(topicsSet));

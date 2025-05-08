@@ -113,4 +113,13 @@ public class Storage {
             }
         }
     }
+
+    public boolean isUpToDate(String token) {
+        synchronized (this) {
+            if (topicsUTD.get(token) == null) {
+                return false;
+            }
+            return topicsUTD.get(token);
+        }
+    }
 }

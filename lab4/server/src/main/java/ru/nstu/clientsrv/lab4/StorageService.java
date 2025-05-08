@@ -35,4 +35,8 @@ public class StorageService {
     public void newMessage(ClientMessage message) {
         storage.newMessage(message);
     }
+
+    public boolean isUpToDate(String token) {
+        return storage.isUpToDate(token);
+    }
 }
