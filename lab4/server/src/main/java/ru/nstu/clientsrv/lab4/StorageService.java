@@ -24,6 +24,10 @@ public class StorageService {
         return storage.getAllMessagesOfTopic(topic);
     }
 
+    public Set<ClientMessage> getAllMessagesOfTopic(String token, Topic topic) {
+        return storage.getAllMessagesOfTopic(token, topic);
+    }
+
     public Set<Topic> getTopics() {
         return storage.getTopics();
     }
@@ -38,5 +42,9 @@ public class StorageService {
 
     public boolean isTopicsUTD(String token) {
         return storage.isTopicsUTD(token);
+    }
+
+    public boolean isMessagesOfTopicUTD(String token, Topic topic) {
+        return storage.isMessagesOfTopicUTD(token, topic);
     }
 }

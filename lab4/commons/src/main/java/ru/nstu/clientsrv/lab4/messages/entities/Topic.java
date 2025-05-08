@@ -63,6 +63,8 @@ public class Topic implements Serializable, Comparable<Topic> {
 
     @Override
     public boolean equals(Object obj) {
+        if (getClass() != obj.getClass())
+            return false;
         Topic topic = (Topic) obj;
         return Objects.equals(level1, topic.level1) &&
                 Objects.equals(level2, topic.level2) &&

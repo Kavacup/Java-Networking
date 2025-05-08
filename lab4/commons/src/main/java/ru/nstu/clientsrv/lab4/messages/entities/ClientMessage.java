@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.Objects;
 
-public class ClientMessage implements Serializable {
+public class ClientMessage implements Serializable, Comparable<ClientMessage> {
     private final String message;
     private final String user;
     private final Topic topic;
@@ -54,5 +54,10 @@ public class ClientMessage implements Serializable {
                 Objects.equals(user, msg.user) &&
                 Objects.equals(topic, msg.topic) &&
                 Objects.equals(date, msg.date);
+    }
+
+    @Override
+    public int compareTo(ClientMessage o) {
+        return date.compareTo(o.date);
     }
 }

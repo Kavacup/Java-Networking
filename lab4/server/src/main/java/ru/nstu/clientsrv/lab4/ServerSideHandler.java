@@ -40,11 +40,17 @@ public class ServerSideHandler {
     }
 
     static Object getMessagesOfTopic(Request request, Response response) {
+        String token = request.headers("SessionToken");
+        if (token == null)
+            return null;
         TopicWrapper topicWrapper = new TopicWrapper(request, response, "topic");
         if (!topicWrapper.isValid())
             return null;
         Topic topic = topicWrapper.get();
-        Set<ClientMessage> messages = storageService.getAllMessagesOfTopic(topic);
+        if (storageService.isMessagesOfTopicUTD(token, topic))
+            return null;
+        Set<ClientMessage> messages = storageService.getAllMessagesOfTopic(token, topic);
+        System.out.println("Set: " + messages);
         MessageSet messageSet = new MessageSet(messages);
         return new Gson().toJson(new ObjectWrapper(messageSet));
     }

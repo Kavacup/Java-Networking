@@ -88,8 +88,13 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
             String token = parent.getClient().getId().toString();
             String topicName = parent.getSelectedTopic();
             Response<ObjectWrapper> response = clientRestAPIservice.getMessagesOfTopic(token, topicName).execute();
-            MessageSet messageSet = (MessageSet) response.body().get();
+            ObjectWrapper responseObj = response.body();
+            if (responseObj == null)
+                return;
+            MessageSet messageSet = (MessageSet) responseObj.get();
             Set<ClientMessage> messages = messageSet.getMessages();
+            List<ClientMessage> list = new ArrayList<>(messages);
+            Collections.sort(list);
             parent.receiveMessages(messages);
         } catch (Exception e) {
             e.printStackTrace();

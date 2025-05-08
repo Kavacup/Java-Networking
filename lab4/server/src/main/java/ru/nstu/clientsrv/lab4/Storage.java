@@ -55,11 +55,9 @@ public class Storage {
         if (topic.equals(new Topic("General"))) {
             return getAllMessages();
         }
-
         if (!topics.contains(topic)) {
             return new HashSet<>();
         }
-
         Set<ClientMessage> result = new HashSet<>();
         synchronized (this) {
             for (short i = 0; i < topic.getLevel(); i++) {
@@ -78,21 +76,35 @@ public class Storage {
         }
     }
 
-    public Set<ClientMessage> getAllMessages(String token, Topic topic) {
-        Set<ClientMessage> result = null;
-        synchronized (this) {
-            if (messagesUTD.containsKey(token)) {
-                boolean isUpdated = messagesUTD.get(token);
-                if (!isUpdated) {
-                    messagesUTD.put(token, true);
-                    result = getAllMessagesOfTopic(topic);
-                }
-            } else {
+    public Set<ClientMessage> getAllMessagesOfTopic(String token, Topic topic) {
+        if (tokenToTopicMap.containsKey(token)) {
+            Topic lastPolledTopic = tokenToTopicMap.get(token);
+            if (!lastPolledTopic.equals(topic)) {
+                tokenToTopicMap.put(token, topic);
+                topicToTokenMap.get(lastPolledTopic).remove(token);
+                topicToTokenMap.get(topic).add(token);
                 messagesUTD.put(token, true);
-                result = getAllMessagesOfTopic(topic);
+                return getAllMessagesOfTopic(topic);
+            } else {
+                if (messagesUTD.containsKey(token)) {
+                    boolean isUpdated = messagesUTD.get(token);
+                    if (!isUpdated) {
+                        messagesUTD.put(token, true);
+                        return getAllMessagesOfTopic(topic);
+                    } else {
+                        return null;
+                    }
+                } else {
+                    messagesUTD.put(token, true);
+                    return getAllMessagesOfTopic(topic);
+                }
             }
+        } else {
+            tokenToTopicMap.put(token, topic);
+            topicToTokenMap.get(topic).add(token);
+            messagesUTD.put(token, true);
+            return getAllMessagesOfTopic(topic);
         }
-        return result;
     }
 
     public Set<Topic> getTopics() {
@@ -164,9 +176,12 @@ public class Storage {
         }
     }
 
-    public boolean isMessagesOfTopicUTD(String token) {
+    public boolean isMessagesOfTopicUTD(String token, Topic topic) {
         synchronized (this) {
             if (messagesUTD.get(token) == null) {
+                return false;
+            }
+            if (!tokenToTopicMap.get(token).equals(topic)) {
                 return false;
             }
             return messagesUTD.get(token);
