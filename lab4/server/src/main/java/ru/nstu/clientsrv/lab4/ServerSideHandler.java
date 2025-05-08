@@ -23,7 +23,7 @@ public class ServerSideHandler {
         String token = request.headers("SessionToken");
         if (token == null)
             return null;
-        if (storageService.isUpToDate(token))
+        if (storageService.isTopicsUTD(token))
             return null;
         Set<Topic> topics = storageService.getTopics(token);
         TopicSet topicsSet = new TopicSet(topics);

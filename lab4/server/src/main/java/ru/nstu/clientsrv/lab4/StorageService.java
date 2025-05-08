@@ -36,7 +36,7 @@ public class StorageService {
         storage.newMessage(message);
     }
 
-    public boolean isUpToDate(String token) {
-        return storage.isUpToDate(token);
+    public boolean isTopicsUTD(String token) {
+        return storage.isTopicsUTD(token);
     }
 }

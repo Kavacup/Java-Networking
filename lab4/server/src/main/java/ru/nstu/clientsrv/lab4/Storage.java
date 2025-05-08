@@ -12,11 +12,17 @@ public class Storage {
     private final Set<Topic> topics; // Existing topics
     private final Map<String, Boolean> topicsUTD; // token -> isTopicUpdated
     private final Map<Topic, Set<ClientMessage>> topicToMessagesMap; // Topic -> Messages (All messages of given topic)
+    private final Map<String, Boolean> messagesUTD; // token -> isMessagesInTopicUpdated
+    private final Map<Topic, Set<String>> topicToTokenMap; // topic -> tokens that polled this topic last time
+    private final Map<String, Topic> tokenToTopicMap; // token -> last polled topic
 
     public Storage() {
         this.topics = new HashSet<>();
         this.topicsUTD = new HashMap<>();
         this.topicToMessagesMap = new HashMap<>();
+        this.messagesUTD = new HashMap<>();
+        this.topicToTokenMap = new HashMap<>();
+        this.tokenToTopicMap = new HashMap<>();
     }
 
     public boolean addTopic(Topic topic) {
@@ -26,6 +32,7 @@ public class Storage {
             }
             topics.add(topic);
             topicToMessagesMap.put(topic, new HashSet<>());
+            topicToTokenMap.put(topic, new HashSet<>());
             invalidateAllTopics();
         }
         return true;
@@ -38,6 +45,7 @@ public class Storage {
             }
             topics.remove(topic);
             topicToMessagesMap.remove(topic);
+            topicToTokenMap.remove(topic);
             invalidateAllTopics();
         }
         return true;
@@ -70,6 +78,23 @@ public class Storage {
         }
     }
 
+    public Set<ClientMessage> getAllMessages(String token, Topic topic) {
+        Set<ClientMessage> result = null;
+        synchronized (this) {
+            if (messagesUTD.containsKey(token)) {
+                boolean isUpdated = messagesUTD.get(token);
+                if (!isUpdated) {
+                    messagesUTD.put(token, true);
+                    result = getAllMessagesOfTopic(topic);
+                }
+            } else {
+                messagesUTD.put(token, true);
+                result = getAllMessagesOfTopic(topic);
+            }
+        }
+        return result;
+    }
+
     public Set<Topic> getTopics() {
         synchronized (this) {
             return new HashSet<>(topics);
@@ -97,6 +122,7 @@ public class Storage {
         Topic topic = message.getTopic();
         synchronized (this) {
             topicToMessagesMap.get(topic).add(message);
+            invalidateAllTokensOfTopic(topic);
         }
     }
 
@@ -114,12 +140,36 @@ public class Storage {
         }
     }
 
-    public boolean isUpToDate(String token) {
+    public boolean isTopicsUTD(String token) {
         synchronized (this) {
             if (topicsUTD.get(token) == null) {
                 return false;
             }
             return topicsUTD.get(token);
+        }
+    }
+
+    private void invalidateTokenMessages(String token) {
+        synchronized (this) {
+            messagesUTD.put(token, false);
+        }
+    }
+
+    private void invalidateAllTokensOfTopic(Topic topic) {
+        synchronized (this) {
+            Set<String> tokens = topicToTokenMap.get(topic);
+            for (var token : tokens) {
+                invalidateTokenMessages(token);
+            }
+        }
+    }
+
+    public boolean isMessagesOfTopicUTD(String token) {
+        synchronized (this) {
+            if (messagesUTD.get(token) == null) {
+                return false;
+            }
+            return messagesUTD.get(token);
         }
     }
 }
