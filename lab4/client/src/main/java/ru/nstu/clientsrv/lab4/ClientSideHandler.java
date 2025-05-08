@@ -28,7 +28,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
     private Retrofit retrofit;
     private IClientRestAPI clientRestAPIservice;
-    private final int pollingTime = 5000;
+    private final int pollingTime = 1000;
 
     public ClientSideHandler(ClientApp parent) {
         assert parent != null;
