@@ -11,6 +11,7 @@ import com.google.gson.Gson;
 
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.JEmpty;
+import ru.nstu.clientsrv.lab4.messages.entities.MessageSet;
 import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import ru.nstu.clientsrv.lab4.messages.entities.TopicSet;
@@ -19,8 +20,9 @@ public class ServerSideHandler {
     private static StorageService storageService;
 
     static Object getTopics(Request request, Response response) {
-        TopicSet topics = new TopicSet(storageService.getTopics());
-        return new Gson().toJson(new ObjectWrapper(topics));
+        Set<Topic> topics = storageService.getTopics();
+        TopicSet topicsSet = new TopicSet(topics);
+        return new Gson().toJson(new ObjectWrapper(topicsSet));
     }
 
     static Object newTopic(Request request, Response response) {
@@ -37,8 +39,9 @@ public class ServerSideHandler {
         if (!topicWrapper.isValid())
             return null;
         Topic topic = topicWrapper.get();
-        Set<ClientMessage> set = storageService.getAllMessagesOfTopic(topic);
-        return new Gson().toJson(new ObjectWrapper(set));
+        Set<ClientMessage> messages = storageService.getAllMessagesOfTopic(topic);
+        MessageSet messageSet = new MessageSet(messages);
+        return new Gson().toJson(new ObjectWrapper(messageSet));
     }
 
     static Object newMessage(Request request, Response response) {

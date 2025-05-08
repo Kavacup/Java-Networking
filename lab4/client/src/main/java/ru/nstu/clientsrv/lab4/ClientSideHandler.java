@@ -12,6 +12,7 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import ru.nstu.clientsrv.lab4.GUI.ClientApp;
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab4.messages.entities.MessageSet;
 import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import ru.nstu.clientsrv.lab4.messages.entities.TopicSet;
@@ -83,7 +84,8 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
             String token = parent.getClient().getId().toString();
             String topicName = parent.getSelectedTopic();
             Response<ObjectWrapper> response = clientRestAPIservice.getMessagesOfTopic(token, topicName).execute();
-            Set<ClientMessage> messages = (Set<ClientMessage>) response.body().get();
+            MessageSet messageSet = (MessageSet) response.body().get();
+            Set<ClientMessage> messages = messageSet.getMessages();
             parent.receiveMessages(messages);
         } catch (Exception e) {
             e.printStackTrace();
