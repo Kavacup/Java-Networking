@@ -206,10 +206,7 @@ public class Storage {
         synchronized (this) {
             short level = topic.getLevel();
             Set<Topic> tmp = topics.stream().filter((t) -> {
-                if (t.getLevel() >= level && t.getLevelN(level).equals(topic.getLevelN(level))) {
-                    return true;
-                }
-                return false;
+                return t.getLevel() >= level && t.getLevelN(level).equals(topic.getLevelN(level));
             }).collect(Collectors.toSet());
             if (tmp != null) {
                 result.addAll(tmp);
