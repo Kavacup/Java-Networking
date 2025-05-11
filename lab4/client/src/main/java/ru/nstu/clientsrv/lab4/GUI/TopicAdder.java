@@ -4,7 +4,6 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
-import java.io.IOException;
 
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -12,7 +11,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
-import ru.nstu.clientsrv.lab4.messages.entities.Client;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientSideHandler;
 

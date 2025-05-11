@@ -2,7 +2,6 @@ package ru.nstu.clientsrv.lab4.GUI;
 
 import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
-import java.awt.event.WindowListener;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.UUID;

@@ -2,19 +2,17 @@ package ru.nstu.clientsrv.lab4;
 
 import java.util.Set;
 
-import spark.Request;
-import spark.Response;
-
 import javax.servlet.http.HttpServletResponse;
 
 import com.google.gson.Gson;
 
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
-import ru.nstu.clientsrv.lab4.messages.entities.JEmpty;
 import ru.nstu.clientsrv.lab4.messages.entities.MessageSet;
 import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import ru.nstu.clientsrv.lab4.messages.entities.TopicSet;
+import spark.Request;
+import spark.Response;
 
 public class ServerSideHandler {
     private static StorageService storageService;
@@ -36,7 +34,7 @@ public class ServerSideHandler {
             return null;
         Topic topic = topicWrapper.get();
         storageService.addTopic(topic);
-        return new Gson().toJson(new JEmpty());
+        return new Gson().toJson(new Object());
     }
 
     static Object getMessagesOfTopic(Request request, Response response) {
@@ -47,8 +45,10 @@ public class ServerSideHandler {
         if (!topicWrapper.isValid())
             return null;
         Topic topic = topicWrapper.get();
-        if (storageService.isMessagesOfTopicUTD(token, topic))
+        if (storageService.isMessagesOfTopicUTD(token, topic)) {
+            System.out.println(token + " is UTD");
             return null;
+        }
         Set<ClientMessage> messages = storageService.getAllMessagesOfTopic(token, topic);
         System.out.println("Set: " + messages);
         MessageSet messageSet = new MessageSet(messages);
@@ -66,7 +66,7 @@ public class ServerSideHandler {
         } catch (Exception e) {
             ServerSideHandler.generateHTTPError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
         }
-        return new Gson().toJson(new JEmpty());
+        return new Gson().toJson(new Object());
     }
 
     static void generateHTTPError(Response response, int code, String message) {
@@ -88,6 +88,6 @@ public class ServerSideHandler {
         if (token == null)
             return null;
         storageService.removeClient(token);
-        return new Gson().toJson(new JEmpty());
+        return new Gson().toJson(new Object());
     }
 }

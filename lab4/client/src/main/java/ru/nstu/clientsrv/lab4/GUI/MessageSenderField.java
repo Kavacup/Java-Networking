@@ -1,7 +1,6 @@
 package ru.nstu.clientsrv.lab4.GUI;
 
 import java.awt.Dimension;
-import java.io.IOException;
 
 import javax.swing.BoxLayout;
 import javax.swing.JButton;

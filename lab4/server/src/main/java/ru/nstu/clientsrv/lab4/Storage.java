@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
@@ -169,9 +170,12 @@ public class Storage {
 
     private void invalidateAllTokensOfTopic(Topic topic) {
         synchronized (this) {
-            Set<String> tokens = topicToTokenMap.get(topic);
-            for (var token : tokens) {
-                invalidateTokenMessages(token);
+            Set<Topic> subs = getAllSubtopics(topic);
+            for (var sub : subs) {
+                Set<String> tokens = topicToTokenMap.get(sub);
+                for (var token : tokens) {
+                    invalidateTokenMessages(token);
+                }
             }
         }
     }
@@ -195,5 +199,23 @@ public class Storage {
             tokenToTopicMap.remove(token);
             topicToTokenMap.values().forEach(set -> set.remove(token));
         }
+    }
+
+    public Set<Topic> getAllSubtopics(Topic topic) {
+        Set<Topic> result = new HashSet<>();
+        synchronized (this) {
+            short level = topic.getLevel();
+            Set<Topic> tmp = topics.stream().filter((t) -> {
+                if (t.getLevel() >= level && t.getLevelN(level).equals(topic.getLevelN(level))) {
+                    return true;
+                }
+                return false;
+            }).collect(Collectors.toSet());
+            if (tmp != null) {
+                result.addAll(tmp);
+            }
+        }
+        System.out.println("All subtopics: " + result);
+        return result;
     }
 }
