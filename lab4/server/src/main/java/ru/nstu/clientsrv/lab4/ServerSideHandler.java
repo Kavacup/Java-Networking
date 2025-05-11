@@ -45,12 +45,9 @@ public class ServerSideHandler {
         if (!topicWrapper.isValid())
             return null;
         Topic topic = topicWrapper.get();
-        if (storageService.isMessagesOfTopicUTD(token, topic)) {
-            System.out.println(token + " is UTD");
+        if (storageService.isMessagesOfTopicUTD(token, topic))
             return null;
-        }
         Set<ClientMessage> messages = storageService.getAllMessagesOfTopic(token, topic);
-        System.out.println("Set: " + messages);
         MessageSet messageSet = new MessageSet(messages);
         return new Gson().toJson(new ObjectWrapper(messageSet));
     }

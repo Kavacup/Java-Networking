@@ -215,7 +215,6 @@ public class Storage {
                 result.addAll(tmp);
             }
         }
-        System.out.println("All subtopics: " + result);
         return result;
     }
 }

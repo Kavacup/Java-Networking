@@ -60,4 +60,9 @@ public class ClientMessage implements Serializable, Comparable<ClientMessage> {
     public int compareTo(ClientMessage o) {
         return date.compareTo(o.date);
     }
+
+    @Override
+    public String toString() {
+        return date + "/" + user + "/" + message;
+    }
 }

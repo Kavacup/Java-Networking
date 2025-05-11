@@ -8,8 +8,6 @@ public abstract class Server {
     private static StorageService storageService;
 
     public static void main(String[] args) {
-        System.out.println("Starting server");
-
         storage = new Storage();
         storageService = new StorageService(storage);
         fillTopics();

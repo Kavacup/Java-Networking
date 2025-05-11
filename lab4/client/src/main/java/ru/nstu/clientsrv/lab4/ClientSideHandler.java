@@ -95,7 +95,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
             Set<ClientMessage> messages = messageSet.getMessages();
             List<ClientMessage> list = new ArrayList<>(messages);
             Collections.sort(list);
-            parent.receiveMessages(messages);
+            parent.receiveMessages(list);
         } catch (Exception e) {
             e.printStackTrace();
         }
