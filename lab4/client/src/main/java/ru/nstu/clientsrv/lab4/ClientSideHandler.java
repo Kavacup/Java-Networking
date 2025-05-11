@@ -64,7 +64,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
     private void pollTopics() {
         try {
-            String token = parent.getClient().getId().toString();
+            String token = parent.getUuid().toString();
             Response<ObjectWrapper> response = clientRestAPIservice.getTopics(token).execute();
             ObjectWrapper responseObj = response.body();
             if (responseObj == null)
@@ -85,7 +85,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
     private void pollMessages() {
         try {
-            String token = parent.getClient().getId().toString();
+            String token = parent.getUuid().toString();
             String topicName = parent.getSelectedTopic();
             Response<ObjectWrapper> response = clientRestAPIservice.getMessagesOfTopic(token, topicName).execute();
             ObjectWrapper responseObj = response.body();
@@ -122,7 +122,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
     @Override
     public void sendTopic(Topic topic) {
-        String token = parent.getClient().getId().toString();
+        String token = parent.getUuid().toString();
         String topicName = topic.toString();
         try {
             clientRestAPIservice.newTopic(token, topicName).execute();
@@ -133,7 +133,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
     @Override
     public void sendMessage(ClientMessage clientMessage) {
-        String token = parent.getClient().getId().toString();
+        String token = parent.getUuid().toString();
         ObjectWrapper wrapper = new ObjectWrapper(clientMessage);
         try {
             clientRestAPIservice.newMessage(token, wrapper).execute();
@@ -145,7 +145,7 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
     @Override
     public void disconnect() {
         shouldRun = false;
-        String token = parent.getClient().getId().toString();
+        String token = parent.getUuid().toString();
         try {
             clientRestAPIservice.disconnect(token).execute();
         } catch (IOException e) {

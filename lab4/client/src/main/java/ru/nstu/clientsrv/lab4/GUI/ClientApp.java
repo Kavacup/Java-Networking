@@ -10,7 +10,6 @@ import javax.swing.BoxLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
-import ru.nstu.clientsrv.lab4.messages.entities.Client;
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientSideHandler;
@@ -50,10 +49,6 @@ public class ClientApp extends JFrame {
 
     public UUID getUuid() {
         return uuid;
-    }
-
-    public Client getClient() {
-        return new Client(getUsername(), getUuid());
     }
 
     public void showMessages() {
