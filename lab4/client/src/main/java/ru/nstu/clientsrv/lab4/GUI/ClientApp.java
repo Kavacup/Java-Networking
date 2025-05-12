@@ -4,20 +4,21 @@ import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.util.Collection;
 import java.util.LinkedList;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import ru.nstu.clientsrv.lab4.ClientSideHandler;
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
-import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientSideHandler;
 
 public class ClientApp extends JFrame {
     private final ClientGUILeftPanel clientGUILeftPanel;
     private final ClientGUIRightPanel clientGUIRightPanel;
-    private IClientSideHandler clientSideHandler;
+    private ClientSideHandler clientSideHandler;
     private final LinkedList<ClientMessage> shownMessages; // implements queue
     private final UUID uuid;
 
@@ -27,7 +28,7 @@ public class ClientApp extends JFrame {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent e) {
-                clientSideHandler.disconnect();
+                // clientSideHandler.disconnect();
             }
         });
 
@@ -66,7 +67,7 @@ public class ClientApp extends JFrame {
         TopicsScrollPanel topicsScrollPanel = clientGUILeftPanel.getTopicsScrollPanel();
         topicsScrollPanel.getTopicsPanel().removeAll();
         for (Topic topic : topics) {
-            TopicRadioButton topicRadioButton = new TopicRadioButton(topic.toString(), this);
+            TopicCheckBox topicRadioButton = new TopicCheckBox(topic.toString(), this);
             topicsScrollPanel.addTopic(topicRadioButton);
         }
         topicsScrollPanel.revalidate();
@@ -94,14 +95,14 @@ public class ClientApp extends JFrame {
 
     public void setSelectedTopic(String topicName) {
         TopicsScrollPanel topicsScrollPanel = getClientGUILeftPanel().getTopicsScrollPanel();
-        topicsScrollPanel.setSelectedTopic(topicName);
+        topicsScrollPanel.selectTopic(topicName);
     }
 
-    public String getSelectedTopic() {
-        String topic = getClientGUILeftPanel().getTopicsScrollPanel().getSelectedTopic();
-        if (topic == null)
-            topic = "General";
-        return topic;
+    public Set<String> getSelectedTopics() {
+        Set<String> topics = getClientGUILeftPanel().getTopicsScrollPanel().getSelectedTopics();
+        if (topics.isEmpty())
+            topics.add("General");
+        return topics;
     }
 
     public ClientGUILeftPanel getClientGUILeftPanel() {
@@ -112,11 +113,19 @@ public class ClientApp extends JFrame {
         return clientGUIRightPanel;
     }
 
-    public void setClientHandler(IClientSideHandler clientSideHandler) {
+    public void setClientHandler(ClientSideHandler clientSideHandler) {
         this.clientSideHandler = clientSideHandler;
     }
 
-    public IClientSideHandler getClientSideHandler() {
+    public ClientSideHandler getClientSideHandler() {
         return clientSideHandler;
+    }
+
+    public void enableLowerCheckBoxes(String topic) {
+        clientGUILeftPanel.getTopicsScrollPanel().enableLowerCheckBoxes(topic);
+    }
+
+    public void disableLowerCheckBoxes(String topic) {
+        clientGUILeftPanel.getTopicsScrollPanel().disableLowerCheckBoxes(topic);
     }
 }

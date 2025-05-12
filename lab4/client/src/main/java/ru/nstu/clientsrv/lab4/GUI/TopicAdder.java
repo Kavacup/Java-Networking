@@ -12,7 +12,6 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
-import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientSideHandler;
 
 public class TopicAdder extends JPanel {
     private final ClientGUILeftPanel parent;
@@ -98,8 +97,8 @@ public class TopicAdder extends JPanel {
         Topic topic = new Topic(topicA, topicB, topicC);
 
         ClientApp parentApp = parent.getParentFrame();
-        IClientSideHandler clientSideHandler = parentApp.getClientSideHandler();
-        clientSideHandler.sendTopic(topic);
+        // ClientSideHandler clientSideHandler = parentApp.getClientSideHandler();
+        // clientSideHandler.sendTopic(topic);
     }
 
     public ClientGUILeftPanel getParentPanel() {

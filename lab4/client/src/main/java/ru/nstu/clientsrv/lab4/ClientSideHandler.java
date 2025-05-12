@@ -12,14 +12,12 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import ru.nstu.clientsrv.lab4.GUI.ClientApp;
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
-import ru.nstu.clientsrv.lab4.messages.entities.MessageSet;
 import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import ru.nstu.clientsrv.lab4.messages.entities.TopicSet;
 import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientRestAPI;
-import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientSideHandler;
 
-public class ClientSideHandler implements Runnable, IClientSideHandler {
+public class ClientSideHandler implements Runnable {
     private final ClientApp parent;
     private boolean shouldRun;
 
@@ -44,13 +42,13 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
     public void run() {
         initConnection();
         while (shouldRun) {
-            try {
-                pollTopics();
-                pollMessages();
-                Thread.sleep(pollingTime);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
+            // try {
+            pollTopics();
+            // pollMessages();
+            // Thread.sleep(pollingTime);
+            // } catch (InterruptedException e) {
+            // e.printStackTrace();
+            // }
         }
     }
 
@@ -71,13 +69,13 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
                 return;
             TopicSet topics = (TopicSet) responseObj.get();
             Set<Topic> topicsSet = topics.getTopics();
-            String prevTopicName = parent.getSelectedTopic();
+            // String prevTopicName = parent.getSelectedTopic();
             List<Topic> list = new ArrayList<>(topicsSet);
             Collections.sort(list);
-            boolean hasPreviousTopic = hasPreviousTopic(list, prevTopicName);
+            // boolean hasPreviousTopic = hasPreviousTopic(list, prevTopicName);
             parent.showTopics(list);
-            if (hasPreviousTopic)
-                parent.setSelectedTopic(prevTopicName);
+            // if (hasPreviousTopic)
+            // parent.setSelectedTopic(prevTopicName);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -85,28 +83,27 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
 
     private void pollMessages() {
         try {
-            String token = parent.getUuid().toString();
-            String topicName = parent.getSelectedTopic();
-            Response<ObjectWrapper> response = clientRestAPIservice.getMessagesOfTopic(token, topicName).execute();
-            ObjectWrapper responseObj = response.body();
-            if (responseObj == null)
-                return;
-            MessageSet messageSet = (MessageSet) responseObj.get();
-            Set<ClientMessage> messages = messageSet.getMessages();
-            List<ClientMessage> list = new ArrayList<>(messages);
-            Collections.sort(list);
-            parent.receiveMessages(list);
+            // String token = parent.getUuid().toString();
+            // String topicName = parent.getSelectedTopics();
+            // Response<ObjectWrapper> response =
+            // clientRestAPIservice.getMessagesOfTopic(token, topicName).execute();
+            // ObjectWrapper responseObj = response.body();
+            // if (responseObj == null)
+            // return;
+            // MessageSet messageSet = (MessageSet) responseObj.get();
+            // Set<ClientMessage> messages = messageSet.getMessages();
+            // List<ClientMessage> list = new ArrayList<>(messages);
+            // Collections.sort(list);
+            // parent.receiveMessages(list);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    @Override
     public void setShouldRun(boolean shouldRun) {
         this.shouldRun = shouldRun;
     }
 
-    @Override
     public IClientRestAPI getClientRestAPIservice() {
         return clientRestAPIservice;
     }
@@ -120,7 +117,6 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
         return false;
     }
 
-    @Override
     public void sendTopic(Topic topic) {
         String token = parent.getUuid().toString();
         String topicName = topic.toString();
@@ -131,7 +127,6 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
         }
     }
 
-    @Override
     public void sendMessage(ClientMessage clientMessage) {
         String token = parent.getUuid().toString();
         ObjectWrapper wrapper = new ObjectWrapper(clientMessage);
@@ -142,7 +137,6 @@ public class ClientSideHandler implements Runnable, IClientSideHandler {
         }
     }
 
-    @Override
     public void disconnect() {
         shouldRun = false;
         String token = parent.getUuid().toString();

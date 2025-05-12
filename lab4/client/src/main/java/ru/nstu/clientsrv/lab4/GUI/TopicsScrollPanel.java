@@ -2,20 +2,20 @@ package ru.nstu.clientsrv.lab4.GUI;
 
 import java.awt.BorderLayout;
 import java.util.ArrayList;
-import java.util.Enumeration;
+import java.util.HashSet;
+import java.util.Set;
 
-import javax.swing.AbstractButton;
 import javax.swing.BoxLayout;
-import javax.swing.ButtonGroup;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+
+import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 
 public class TopicsScrollPanel extends JPanel {
     private final ClientGUILeftPanel parent;
     private final JScrollPane jScrollPane;
     private final JPanel topicsPanel;
-    private final ButtonGroup buttonGroup;
-    private final ArrayList<TopicRadioButton> topicRadioButtons;
+    private final ArrayList<TopicCheckBox> topicButtons;
 
     public TopicsScrollPanel(ClientGUILeftPanel parent) {
         this.parent = parent;
@@ -29,39 +29,30 @@ public class TopicsScrollPanel extends JPanel {
         jScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
         topicsPanel.setLayout(new BoxLayout(topicsPanel, BoxLayout.Y_AXIS));
-        buttonGroup = new ButtonGroup();
 
         add(jScrollPane, BorderLayout.CENTER);
-        topicRadioButtons = new ArrayList<>();
+        topicButtons = new ArrayList<>();
     }
 
-    public String getSelectedTopic() {
-        String selectedTopic = null;
-        int index = 0;
-        for (Enumeration<AbstractButton> buttons = buttonGroup.getElements(); selectedTopic == null
-                && buttons.hasMoreElements(); index++) {
-            AbstractButton button = buttons.nextElement();
-            if (button.isSelected())
-                selectedTopic = topicRadioButtons.get(index).getTopic();
+    public Set<String> getSelectedTopics() {
+        Set<String> selectedTopics = new HashSet<>();
+        for (TopicCheckBox topicButton : topicButtons) {
+            if (topicButton.getJCheckBox().isSelected())
+                selectedTopics.add(topicButton.getTopic());
         }
-        return selectedTopic;
+        return selectedTopics;
     }
 
-    protected void setSelectedTopic(String topic) {
-        for (TopicRadioButton topicRadioButton : topicRadioButtons) {
-            if (topicRadioButton.getTopic().equals(topic))
-                topicRadioButton.getJRadioButton().setSelected(true);
+    protected void selectTopic(String topicName) {
+        for (TopicCheckBox topicRadioButton : topicButtons) {
+            if (topicRadioButton.getTopic().equals(topicName))
+                topicRadioButton.getJCheckBox().setSelected(true);
         }
     }
 
-    public void addTopic(TopicRadioButton topicRadioButton) {
+    public void addTopic(TopicCheckBox topicRadioButton) {
         topicsPanel.add(topicRadioButton);
-        buttonGroup.add(topicRadioButton.getJRadioButton());
-        topicRadioButtons.add(topicRadioButton);
-    }
-
-    public ButtonGroup getButtonGroup() {
-        return buttonGroup;
+        topicButtons.add(topicRadioButton);
     }
 
     public ClientGUILeftPanel getParentPanel() {
@@ -70,5 +61,32 @@ public class TopicsScrollPanel extends JPanel {
 
     public JPanel getTopicsPanel() {
         return topicsPanel;
+    }
+
+    public void disableLowerCheckBoxes(String topicName) {
+        Topic targetTopic = new Topic(topicName);
+        for (var topicButton : topicButtons) {
+            String name = topicButton.getTopic();
+            Topic topic = new Topic(name);
+            short level = targetTopic.getLevel();
+            if (topic.getLevel() > level
+                    && topic.getLevelN(level).equals(targetTopic.getLevelN(level))) {
+                topicButton.getJCheckBox().setEnabled(false);
+                topicButton.getJCheckBox().setSelected(false);
+            }
+        }
+    }
+
+    public void enableLowerCheckBoxes(String topicName) {
+        Topic targetTopic = new Topic(topicName);
+        for (var topicButton : topicButtons) {
+            String name = topicButton.getTopic();
+            Topic topic = new Topic(name);
+            short level = targetTopic.getLevel();
+            if (topic.getLevel() > level
+                    && topic.getLevelN(level).equals(targetTopic.getLevelN(level))) {
+                topicButton.getJCheckBox().setEnabled(true);
+            }
+        }
     }
 }

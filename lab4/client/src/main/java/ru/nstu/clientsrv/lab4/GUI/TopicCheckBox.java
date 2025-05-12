@@ -6,16 +6,18 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ItemEvent;
 
+import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JRadioButton;
 import javax.swing.border.EmptyBorder;
 
-public class TopicRadioButton extends JPanel {
-    private final JRadioButton jRadioButton;
+// import ru.nstu.clientsrv.lab4.ClientSideHandler;
+
+public class TopicCheckBox extends JPanel {
+    private final JCheckBox jCheckBox;
     private final JLabel topicLabel;
 
-    public TopicRadioButton(String topic, ClientApp parentApp) {
+    public TopicCheckBox(String topic, ClientApp parentApp) {
         setLayout(new GridBagLayout());
         setBorder(new EmptyBorder(10, 10, 10, 10));
         setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
@@ -31,16 +33,24 @@ public class TopicRadioButton extends JPanel {
 
         gridBagConstraints.gridx = 1;
         gridBagConstraints.weightx = 0;
-        jRadioButton = new JRadioButton();
-        add(jRadioButton, gridBagConstraints);
+        jCheckBox = new JCheckBox();
+        add(jCheckBox, gridBagConstraints);
 
-        jRadioButton.addItemListener((ItemEvent e) -> {
-            // TODO force re-poll of messages
+        jCheckBox.addItemListener((ItemEvent e) -> {
+            String token = parentApp.getUuid().toString();
+            // ClientSideHandler clientSideHandler = parentApp.getClientSideHandler();
+            if (jCheckBox.isSelected()) {
+                // clientSideHandler.subscribe(token, topic);
+                parentApp.disableLowerCheckBoxes(topic);
+            } else {
+                // clientSideHandler.unsubscribe(token, topic);
+                parentApp.enableLowerCheckBoxes(topic);
+            }
         });
     }
 
-    public JRadioButton getJRadioButton() {
-        return jRadioButton;
+    public JCheckBox getJCheckBox() {
+        return jCheckBox;
     }
 
     public String getTopic() {
