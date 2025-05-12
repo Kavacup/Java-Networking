@@ -64,28 +64,41 @@ public class TopicsScrollPanel extends JPanel {
     }
 
     public void disableLowerCheckBoxes(String topicName) {
-        Topic targetTopic = new Topic(topicName);
-        for (var topicButton : topicButtons) {
-            String name = topicButton.getTopic();
-            Topic topic = new Topic(name);
-            short level = targetTopic.getLevel();
-            if (topic.getLevel() > level
-                    && topic.getLevelN(level).equals(targetTopic.getLevelN(level))) {
+        if (topicName.equals("General")) {
+            for (var topicButton : topicButtons) {
+                if (topicButton.getTopic().equals("General"))
+                    continue;
                 topicButton.getJCheckBox().setEnabled(false);
                 topicButton.getJCheckBox().setSelected(false);
+            }
+        } else {
+            Topic targetTopic = new Topic(topicName);
+            for (var topicButton : topicButtons) {
+                String name = topicButton.getTopic();
+                Topic topic = new Topic(name);
+                if (targetTopic.isParentOf(topic)) {
+                    topicButton.getJCheckBox().setEnabled(false);
+                    topicButton.getJCheckBox().setSelected(false);
+                }
             }
         }
     }
 
     public void enableLowerCheckBoxes(String topicName) {
-        Topic targetTopic = new Topic(topicName);
-        for (var topicButton : topicButtons) {
-            String name = topicButton.getTopic();
-            Topic topic = new Topic(name);
-            short level = targetTopic.getLevel();
-            if (topic.getLevel() > level
-                    && topic.getLevelN(level).equals(targetTopic.getLevelN(level))) {
+        if (topicName.equals("General")) {
+            for (var topicButton : topicButtons) {
+                if (topicButton.getTopic().equals("General"))
+                    continue;
                 topicButton.getJCheckBox().setEnabled(true);
+            }
+        } else {
+            Topic targetTopic = new Topic(topicName);
+            for (var topicButton : topicButtons) {
+                String name = topicButton.getTopic();
+                Topic topic = new Topic(name);
+                if (targetTopic.isParentOf(topic)) {
+                    topicButton.getJCheckBox().setEnabled(true);
+                }
             }
         }
     }

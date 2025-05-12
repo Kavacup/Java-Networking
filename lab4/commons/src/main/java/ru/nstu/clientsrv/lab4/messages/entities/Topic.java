@@ -84,4 +84,12 @@ public class Topic implements Serializable, Comparable<Topic> {
     public short getLevel() {
         return level;
     }
+
+    public boolean isParentOf(Topic topic) {
+        return topic.getLevel() > level && topic.getLevelN(level).equals(getLevelN(level));
+    }
+
+    public boolean isChildOf(Topic topic) {
+        return topic.getLevel() < level && topic.getLevelN(level).equals(getLevelN(level));
+    }
 }
