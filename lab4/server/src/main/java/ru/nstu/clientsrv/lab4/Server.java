@@ -13,9 +13,10 @@ public abstract class Server {
         fillTopics();
         ServerSideHandler.setStorageService(storageService);
 
+        Spark.post("/connect/", ServerSideHandler::connect);
         Spark.get("/topics/get/", ServerSideHandler::getTopics);
         Spark.get("/topics/add/", ServerSideHandler::newTopic);
-        Spark.post("/messages/get/", ServerSideHandler::getMessagesOfTopic);
+        // Spark.post("/messages/get/", ServerSideHandler::getMessagesOfTopic);
         Spark.post("/messages/add/", ServerSideHandler::newMessage);
         Spark.post("/disconnect/", ServerSideHandler::removeClient);
     }

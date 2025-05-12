@@ -1,13 +1,13 @@
 package ru.nstu.clientsrv.lab4;
 
 import java.util.Set;
+import java.util.UUID;
 
 import javax.servlet.http.HttpServletResponse;
 
 import com.google.gson.Gson;
 
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
-import ru.nstu.clientsrv.lab4.messages.entities.MessageMap;
 import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import ru.nstu.clientsrv.lab4.messages.entities.TopicSet;
@@ -37,20 +37,21 @@ public class ServerSideHandler {
         return new Gson().toJson(new Object());
     }
 
-    static Object getMessagesOfTopic(Request request, Response response) {
-        String token = request.headers("SessionToken");
-        if (token == null)
-            return null;
-        TopicWrapper topicWrapper = new TopicWrapper(request, response, "topic");
-        if (!topicWrapper.isValid())
-            return null;
-        Topic topic = topicWrapper.get();
-        if (storageService.isMessagesOfTopicUTD(token, topic))
-            return null;
-        Set<ClientMessage> messages = storageService.getAllMessagesOfTopic(token, topic);
-        MessageMap messageSet = new MessageMap(messages);
-        return new Gson().toJson(new ObjectWrapper(messageSet));
-    }
+    // static Object getMessagesOfTopic(Request request, Response response) {
+    // String token = request.headers("SessionToken");
+    // if (token == null)
+    // return null;
+    // TopicWrapper topicWrapper = new TopicWrapper(request, response, "topic");
+    // if (!topicWrapper.isValid())
+    // return null;
+    // Topic topic = topicWrapper.get();
+    // if (storageService.isMessagesOfTopicUTD(token, topic))
+    // return null;
+    // Set<ClientMessage> messages = storageService.getAllMessagesOfTopic(token,
+    // topic);
+    // MessageMap messageSet = new MessageMap(messages);
+    // return new Gson().toJson(new ObjectWrapper(messageSet));
+    // }
 
     static Object newMessage(Request request, Response response) {
         try {
@@ -86,5 +87,13 @@ public class ServerSideHandler {
             return null;
         storageService.removeClient(token);
         return new Gson().toJson(new Object());
+    }
+
+    static Object connect(Request request, Response response) {
+        String token = request.headers("SessionToken");
+        if (token == null)
+            token = UUID.randomUUID().toString();
+        storageService.addClient(token);
+        return new Gson().toJson(new ObjectWrapper(token));
     }
 }

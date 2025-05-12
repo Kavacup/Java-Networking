@@ -48,13 +48,16 @@ public class ClientSideHandler implements Runnable {
         initConnection();
         while (shouldRun) {
             try {
+                if (uuid == null)
+                    throw new IOException();
                 pollTopics();
                 pollMessages();
                 Thread.sleep(pollingTime);
             } catch (InterruptedException e) {
                 e.printStackTrace();
             } catch (IOException e) {
-                while (!connect()) {
+                while (!connect() && shouldRun) {
+                    System.out.println("Waiting for server...");
                     try {
                         Thread.sleep(pollingTime);
                     } catch (InterruptedException e2) {

@@ -51,4 +51,8 @@ public class StorageService {
     public void removeClient(String token) {
         storage.removeClient(token);
     }
+
+    public void addClient(String token) {
+        storage.addClient(token);
+    }
 }

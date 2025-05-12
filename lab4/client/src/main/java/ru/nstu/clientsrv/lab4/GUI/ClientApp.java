@@ -2,6 +2,7 @@ package ru.nstu.clientsrv.lab4.GUI;
 
 import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.Collection;
 import java.util.Set;
 
@@ -23,7 +24,7 @@ public class ClientApp extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override
-            public void windowClosing(java.awt.event.WindowEvent e) {
+            public void windowClosing(WindowEvent e) {
                 clientSideHandler.disconnect();
             }
         });

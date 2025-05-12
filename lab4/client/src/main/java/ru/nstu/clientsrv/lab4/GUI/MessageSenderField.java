@@ -66,13 +66,16 @@ public class MessageSenderField extends JPanel {
     }
 
     public void addTopicsToComboBox(Collection<Topic> topics) {
-        String lastCheckedTopic = topicSelector.getSelectedItem().toString();
+        Object lastCheckedTopic = topicSelector.getSelectedItem();
+        String lastCheckedTopicName = "";
+        if (lastCheckedTopic != null)
+            lastCheckedTopicName = lastCheckedTopic.toString();
         topicSelector.removeAllItems();
         boolean hasPrev = false;
         for (Topic topic : topics) {
             String topicName = topic.toString();
             topicSelector.addItem(topicName);
-            if (topicName.equals(lastCheckedTopic)) {
+            if (topicName.equals(lastCheckedTopicName)) {
                 topicSelector.setSelectedItem(topicName);
                 hasPrev = true;
             }

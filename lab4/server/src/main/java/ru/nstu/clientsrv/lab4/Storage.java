@@ -196,8 +196,17 @@ public class Storage {
         }
     }
 
+    public void addClient(String token) {
+        synchronized (this) {
+            tokens.add(token);
+            topicsUTD.put(token, false);
+            messagesUTD.put(token, false);
+        }
+    }
+
     public void removeClient(String token) {
         synchronized (this) {
+            tokens.remove(token);
             topicsUTD.remove(token);
             messagesUTD.remove(token);
             tokenToTopicMap.remove(token);
