@@ -11,13 +11,13 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
-// import ru.nstu.clientsrv.lab4.ClientSideHandler;
+import ru.nstu.clientsrv.lab4.ClientSideHandler;
 
 public class TopicCheckBox extends JPanel {
     private final JCheckBox jCheckBox;
     private final JLabel topicLabel;
 
-    public TopicCheckBox(String topic, ClientApp parentApp) {
+    public TopicCheckBox(String topic, TopicsScrollPanel parent) {
         setLayout(new GridBagLayout());
         setBorder(new EmptyBorder(10, 10, 10, 10));
         setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
@@ -37,13 +37,13 @@ public class TopicCheckBox extends JPanel {
         add(jCheckBox, gridBagConstraints);
 
         jCheckBox.addItemListener((ItemEvent e) -> {
-            String token = parentApp.getUuid().toString();
-            // ClientSideHandler clientSideHandler = parentApp.getClientSideHandler();
+            ClientApp parentApp = parent.getParentPanel().getParentFrame();
+            ClientSideHandler clientSideHandler = parentApp.getClientSideHandler();
             if (jCheckBox.isSelected()) {
-                // clientSideHandler.subscribe(token, topic);
+                clientSideHandler.subscribeTopic(topic);
                 parentApp.disableLowerCheckBoxes(topic);
             } else {
-                // clientSideHandler.unsubscribe(token, topic);
+                clientSideHandler.unsubscribeTopic(topic);
                 parentApp.enableLowerCheckBoxes(topic);
             }
         });

@@ -2,20 +2,21 @@ package ru.nstu.clientsrv.lab4;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import ru.nstu.clientsrv.lab4.GUI.ClientApp;
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab4.messages.entities.MessageMap;
 import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import ru.nstu.clientsrv.lab4.messages.entities.TopicSet;
-import ru.nstu.clientsrv.lab4.messages.interfaces.client.IClientRestAPI;
 
 public class ClientSideHandler implements Runnable {
     private final ClientApp parent;
@@ -23,15 +24,19 @@ public class ClientSideHandler implements Runnable {
 
     private final String host = "localhost";
     private final int port = 4567;
+    private UUID uuid;
 
     private Retrofit retrofit;
     private IClientRestAPI clientRestAPIservice;
     private final int pollingTime = 1000;
 
+    private final Storage storage;
+
     public ClientSideHandler(ClientApp parent) {
         assert parent != null;
         this.parent = parent;
         shouldRun = true;
+        storage = new Storage();
     }
 
     public void bindWithParent() {
@@ -42,13 +47,21 @@ public class ClientSideHandler implements Runnable {
     public void run() {
         initConnection();
         while (shouldRun) {
-            // try {
-            pollTopics();
-            // pollMessages();
-            // Thread.sleep(pollingTime);
-            // } catch (InterruptedException e) {
-            // e.printStackTrace();
-            // }
+            try {
+                pollTopics();
+                pollMessages();
+                Thread.sleep(pollingTime);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            } catch (IOException e) {
+                while (!connect()) {
+                    try {
+                        Thread.sleep(pollingTime);
+                    } catch (InterruptedException e2) {
+                        e2.printStackTrace();
+                    }
+                }
+            }
         }
     }
 
@@ -60,65 +73,77 @@ public class ClientSideHandler implements Runnable {
         clientRestAPIservice = retrofit.create(IClientRestAPI.class);
     }
 
-    private void pollTopics() {
+    public boolean connect() {
         try {
-            String token = parent.getUuid().toString();
-            Response<ObjectWrapper> response = clientRestAPIservice.getTopics(token).execute();
+            Response<ObjectWrapper> response;
+            if (uuid == null)
+                response = clientRestAPIservice.connect(null).execute();
+            else
+                response = clientRestAPIservice.connect(uuid.toString()).execute(); // response with same uuid anyway
             ObjectWrapper responseObj = response.body();
             if (responseObj == null)
-                return;
-            TopicSet topics = (TopicSet) responseObj.get();
-            Set<Topic> topicsSet = topics.getTopics();
-            // String prevTopicName = parent.getSelectedTopic();
-            List<Topic> list = new ArrayList<>(topicsSet);
-            Collections.sort(list);
-            // boolean hasPreviousTopic = hasPreviousTopic(list, prevTopicName);
-            parent.showTopics(list);
-            // if (hasPreviousTopic)
-            // parent.setSelectedTopic(prevTopicName);
+                return false;
+            String uuidString = (String) responseObj.get();
+            uuid = UUID.fromString(uuidString);
         } catch (Exception e) {
-            e.printStackTrace();
+            return false;
         }
+        return true;
     }
 
-    private void pollMessages() {
+    public void disconnect() {
+        shouldRun = false;
+        String token = uuid.toString();
         try {
-            // String token = parent.getUuid().toString();
-            // String topicName = parent.getSelectedTopics();
-            // Response<ObjectWrapper> response =
-            // clientRestAPIservice.getMessagesOfTopic(token, topicName).execute();
-            // ObjectWrapper responseObj = response.body();
-            // if (responseObj == null)
-            // return;
-            // MessageSet messageSet = (MessageSet) responseObj.get();
-            // Set<ClientMessage> messages = messageSet.getMessages();
-            // List<ClientMessage> list = new ArrayList<>(messages);
-            // Collections.sort(list);
-            // parent.receiveMessages(list);
-        } catch (Exception e) {
+            clientRestAPIservice.disconnect(token).execute();
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public void setShouldRun(boolean shouldRun) {
-        this.shouldRun = shouldRun;
-    }
-
-    public IClientRestAPI getClientRestAPIservice() {
-        return clientRestAPIservice;
-    }
-
-    private boolean hasPreviousTopic(Collection<Topic> topics, String prev) {
-        for (Topic topic : topics) {
-            if (topic.toString().equals(prev)) {
-                return true;
-            }
+    public void subscribeTopic(String topic) {
+        String token = uuid.toString();
+        try {
+            clientRestAPIservice.subscribe(token, topic).execute();
+        } catch (IOException e) {
+            e.printStackTrace();
         }
-        return false;
     }
 
-    public void sendTopic(Topic topic) {
-        String token = parent.getUuid().toString();
+    public void unsubscribeTopic(String topic) {
+        String token = uuid.toString();
+        try {
+            clientRestAPIservice.unsubscribe(token, topic).execute();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void pollTopics() throws IOException {
+        String token = uuid.toString();
+        Response<ObjectWrapper> response = clientRestAPIservice.getTopics(token).execute();
+        ObjectWrapper responseObj = response.body();
+        if (responseObj == null)
+            return;
+        TopicSet topics;
+        try {
+            topics = (TopicSet) responseObj.get();
+        } catch (Exception e) {
+            return;
+        }
+        Set<Topic> topicsSet = topics.getTopics();
+        storage.setTopics(topicsSet);
+        Set<Topic> prevTopics = parent.getSelectedTopics();
+        Set<String> topicsToSet = getExistingTopics(topicsSet, prevTopics);
+
+        List<Topic> list = new ArrayList<>(topicsSet);
+        Collections.sort(list);
+        parent.showTopics(list);
+        parent.setSelectedTopics(topicsToSet);
+    }
+
+    public void sendNewTopic(Topic topic) {
+        String token = uuid.toString();
         String topicName = topic.toString();
         try {
             clientRestAPIservice.newTopic(token, topicName).execute();
@@ -127,8 +152,24 @@ public class ClientSideHandler implements Runnable {
         }
     }
 
+    private void pollMessages() throws IOException {
+        String token = uuid.toString();
+        Response<ObjectWrapper> response = clientRestAPIservice.getMessages(token).execute();
+        ObjectWrapper responseObj = response.body();
+        if (responseObj == null)
+            return;
+        MessageMap messageMap;
+        try {
+            messageMap = (MessageMap) responseObj.get();
+        } catch (Exception e) {
+            return;
+        }
+        var messages = messageMap.getMessages();
+        storage.addMessages(messages);
+    }
+
     public void sendMessage(ClientMessage clientMessage) {
-        String token = parent.getUuid().toString();
+        String token = uuid.toString();
         ObjectWrapper wrapper = new ObjectWrapper(clientMessage);
         try {
             clientRestAPIservice.newMessage(token, wrapper).execute();
@@ -137,13 +178,28 @@ public class ClientSideHandler implements Runnable {
         }
     }
 
-    public void disconnect() {
-        shouldRun = false;
-        String token = parent.getUuid().toString();
-        try {
-            clientRestAPIservice.disconnect(token).execute();
-        } catch (IOException e) {
-            e.printStackTrace();
+    private Set<String> getExistingTopics(Set<Topic> currentTopics, Set<Topic> prevTopics) {
+        Set<String> topics = new HashSet<>();
+        for (Topic topic : prevTopics) {
+            if (currentTopics.contains(topic))
+                topics.add(topic.toString());
         }
+        return topics;
+    }
+
+    public UUID getUUID() {
+        return uuid;
+    }
+
+    public void setUUID(UUID uuid) {
+        this.uuid = uuid;
+    }
+
+    public void setShouldRun(boolean shouldRun) {
+        this.shouldRun = shouldRun;
+    }
+
+    public IClientRestAPI getClientRestAPIservice() {
+        return clientRestAPIservice;
     }
 }

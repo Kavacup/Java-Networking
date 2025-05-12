@@ -11,6 +11,8 @@ import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 
 public class Storage {
     private final Set<Topic> topics; // Existing topics
+    private final Set<String> tokens; // Known clients
+
     private final Map<String, Boolean> topicsUTD; // token -> isTopicUpdated
     private final Map<Topic, Set<ClientMessage>> topicToMessagesMap; // Topic -> Messages (All messages of given topic)
     private final Map<String, Boolean> messagesUTD; // token -> isMessagesInTopicUpdated
@@ -19,6 +21,8 @@ public class Storage {
 
     public Storage() {
         this.topics = new HashSet<>();
+        this.tokens = new HashSet<>();
+
         this.topicsUTD = new HashMap<>();
         this.topicToMessagesMap = new HashMap<>();
         this.messagesUTD = new HashMap<>();

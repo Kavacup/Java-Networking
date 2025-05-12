@@ -3,9 +3,7 @@ package ru.nstu.clientsrv.lab4.GUI;
 import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.util.Collection;
-import java.util.LinkedList;
 import java.util.Set;
-import java.util.UUID;
 
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
@@ -19,8 +17,6 @@ public class ClientApp extends JFrame {
     private final ClientGUILeftPanel clientGUILeftPanel;
     private final ClientGUIRightPanel clientGUIRightPanel;
     private ClientSideHandler clientSideHandler;
-    private final LinkedList<ClientMessage> shownMessages; // implements queue
-    private final UUID uuid;
 
     public ClientApp() {
         super("Client");
@@ -43,47 +39,20 @@ public class ClientApp extends JFrame {
         pack();
 
         this.setVisible(true);
-
-        shownMessages = new LinkedList<>();
-        uuid = UUID.randomUUID();
     }
 
-    public UUID getUuid() {
-        return uuid;
+    public void showMessages(Collection<ClientMessage> messages) {
+        clientGUIRightPanel.getInboxScrollPanel().showMessages(messages);
     }
 
-    public void showMessages() {
-        JPanel inboxPanel = clientGUIRightPanel.getInboxScrollPanel().getInboxPanel();
-        inboxPanel.removeAll(); // probably not effective, but idc
-        for (ClientMessage message : shownMessages) {
-            TopicMessage topicMessage = new TopicMessage(message);
-            inboxPanel.add(topicMessage);
-        }
-        inboxPanel.revalidate();
-        inboxPanel.repaint();
-    }
-
-    public void showTopics(Collection<Topic> topics) { // received from server once?
-        TopicsScrollPanel topicsScrollPanel = clientGUILeftPanel.getTopicsScrollPanel();
-        topicsScrollPanel.getTopicsPanel().removeAll();
-        for (Topic topic : topics) {
-            TopicCheckBox topicRadioButton = new TopicCheckBox(topic.toString(), this);
-            topicsScrollPanel.addTopic(topicRadioButton);
-        }
-        topicsScrollPanel.revalidate();
-        topicsScrollPanel.repaint();
+    public void showTopics(Collection<Topic> topics) {
+        clientGUILeftPanel.getTopicsScrollPanel().showTopics(topics);
     }
 
     public ClientMessage formMessage(String message, String user, String topicName) { // send this to socket
         Topic topic = new Topic(topicName);
         ClientMessage clientMessage = new ClientMessage(message, user, topic);
         return clientMessage;
-    }
-
-    public void receiveMessages(Collection<ClientMessage> clientMessages) {
-        shownMessages.removeAll(shownMessages);
-        shownMessages.addAll(clientMessages);
-        showMessages(); // EXTREAM HYPE
     }
 
     public String getUsername() {
@@ -93,15 +62,21 @@ public class ClientApp extends JFrame {
         return username;
     }
 
-    public void setSelectedTopic(String topicName) {
+    public void selectTopic(String topicName) {
         TopicsScrollPanel topicsScrollPanel = getClientGUILeftPanel().getTopicsScrollPanel();
         topicsScrollPanel.selectTopic(topicName);
     }
 
-    public Set<String> getSelectedTopics() {
-        Set<String> topics = getClientGUILeftPanel().getTopicsScrollPanel().getSelectedTopics();
+    public void setSelectedTopics(Set<String> topics) {
+        for (String topic : topics) {
+            selectTopic(topic);
+        }
+    }
+
+    public Set<Topic> getSelectedTopics() {
+        Set<Topic> topics = getClientGUILeftPanel().getTopicsScrollPanel().getSelectedTopics();
         if (topics.isEmpty())
-            topics.add("General");
+            topics.add(new Topic("General"));
         return topics;
     }
 

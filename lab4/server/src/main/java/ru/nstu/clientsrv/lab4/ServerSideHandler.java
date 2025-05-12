@@ -7,7 +7,7 @@ import javax.servlet.http.HttpServletResponse;
 import com.google.gson.Gson;
 
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
-import ru.nstu.clientsrv.lab4.messages.entities.MessageSet;
+import ru.nstu.clientsrv.lab4.messages.entities.MessageMap;
 import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import ru.nstu.clientsrv.lab4.messages.entities.TopicSet;
@@ -48,7 +48,7 @@ public class ServerSideHandler {
         if (storageService.isMessagesOfTopicUTD(token, topic))
             return null;
         Set<ClientMessage> messages = storageService.getAllMessagesOfTopic(token, topic);
-        MessageSet messageSet = new MessageSet(messages);
+        MessageMap messageSet = new MessageMap(messages);
         return new Gson().toJson(new ObjectWrapper(messageSet));
     }
 

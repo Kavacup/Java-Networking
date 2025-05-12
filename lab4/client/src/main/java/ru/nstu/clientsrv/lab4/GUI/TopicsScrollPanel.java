@@ -2,6 +2,7 @@ package ru.nstu.clientsrv.lab4.GUI;
 
 import java.awt.BorderLayout;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -34,11 +35,11 @@ public class TopicsScrollPanel extends JPanel {
         topicButtons = new ArrayList<>();
     }
 
-    public Set<String> getSelectedTopics() {
-        Set<String> selectedTopics = new HashSet<>();
+    public Set<Topic> getSelectedTopics() {
+        Set<Topic> selectedTopics = new HashSet<>();
         for (TopicCheckBox topicButton : topicButtons) {
             if (topicButton.getJCheckBox().isSelected())
-                selectedTopics.add(topicButton.getTopic());
+                selectedTopics.add(new Topic(topicButton.getTopic()));
         }
         return selectedTopics;
     }
@@ -101,5 +102,15 @@ public class TopicsScrollPanel extends JPanel {
                 }
             }
         }
+    }
+
+    public void showTopics(Collection<Topic> topics) {
+        topicsPanel.removeAll();
+        for (Topic topic : topics) {
+            TopicCheckBox topicRadioButton = new TopicCheckBox(topic.toString(), this);
+            addTopic(topicRadioButton);
+        }
+        revalidate();
+        repaint();
     }
 }

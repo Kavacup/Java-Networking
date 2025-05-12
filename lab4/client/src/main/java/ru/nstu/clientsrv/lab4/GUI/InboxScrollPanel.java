@@ -2,10 +2,13 @@ package ru.nstu.clientsrv.lab4.GUI;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.util.Collection;
 
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+
+import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 
 public class InboxScrollPanel extends JPanel {
     private final JPanel inboxPanel;
@@ -32,5 +35,15 @@ public class InboxScrollPanel extends JPanel {
 
     public JScrollPane getJScrollPane() {
         return jScrollPane;
+    }
+
+    public void showMessages(Collection<ClientMessage> messages) {
+        inboxPanel.removeAll();
+        for (ClientMessage message : messages) {
+            TopicMessage topicMessage = new TopicMessage(message);
+            inboxPanel.add(topicMessage);
+        }
+        inboxPanel.revalidate();
+        inboxPanel.repaint();
     }
 }
