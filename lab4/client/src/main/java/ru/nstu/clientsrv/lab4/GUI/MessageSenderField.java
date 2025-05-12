@@ -1,15 +1,23 @@
 package ru.nstu.clientsrv.lab4.GUI;
 
 import java.awt.Dimension;
+import java.util.Collection;
 
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+
+import ru.nstu.clientsrv.lab4.ClientSideHandler;
+import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 
 public class MessageSenderField extends JPanel {
     private final ClientGUIRightPanel parent;
     private final JTextField textField;
+    private final JComboBox<String> topicSelector;
+
     private final JButton sendButton;
 
     public MessageSenderField(ClientGUIRightPanel parent) {
@@ -19,6 +27,9 @@ public class MessageSenderField extends JPanel {
         textField.setMinimumSize(new Dimension(300, 30));
         textField.setPreferredSize(new Dimension(300, 30));
         add(textField);
+
+        topicSelector = new JComboBox<>();
+        add(topicSelector);
 
         sendButton = new JButton("Send");
         addSendListener();
@@ -31,10 +42,10 @@ public class MessageSenderField extends JPanel {
             clearMessage();
             ClientApp clientApp = parent.getParentApp();
             String user = clientApp.getName();
-            // String topic = clientApp.getOpenedTopic();
-            // ClientMessage clientMessage = clientApp.formMessage(message, user, topic);
-            // ClientSideHandler clientSideHandler = clientApp.getClientSideHandler();
-            // clientSideHandler.sendMessage(clientMessage);
+            String topic = topicSelector.getSelectedItem().toString();
+            ClientMessage clientMessage = clientApp.formMessage(message, user, topic);
+            ClientSideHandler clientSideHandler = clientApp.getClientSideHandler();
+            clientSideHandler.sendMessage(clientMessage);
         });
     }
 
@@ -48,5 +59,26 @@ public class MessageSenderField extends JPanel {
 
     public JButton getSendButton() {
         return sendButton;
+    }
+
+    public JComboBox<String> getTopicSelector() {
+        return topicSelector;
+    }
+
+    public void addTopicsToComboBox(Collection<Topic> topics) {
+        String lastCheckedTopic = topicSelector.getSelectedItem().toString();
+        topicSelector.removeAllItems();
+        boolean hasPrev = false;
+        for (Topic topic : topics) {
+            String topicName = topic.toString();
+            topicSelector.addItem(topicName);
+            if (topicName.equals(lastCheckedTopic)) {
+                topicSelector.setSelectedItem(topicName);
+                hasPrev = true;
+            }
+        }
+        if (!hasPrev) {
+            topicSelector.setSelectedItem("General");
+        }
     }
 }

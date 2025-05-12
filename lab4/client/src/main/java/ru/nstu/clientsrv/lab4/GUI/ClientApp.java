@@ -24,7 +24,7 @@ public class ClientApp extends JFrame {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent e) {
-                // clientSideHandler.disconnect();
+                clientSideHandler.disconnect();
             }
         });
 
@@ -47,6 +47,7 @@ public class ClientApp extends JFrame {
 
     public void showTopics(Collection<Topic> topics) {
         clientGUILeftPanel.getTopicsScrollPanel().showTopics(topics);
+        clientGUIRightPanel.getMessageSenderField().addTopicsToComboBox(topics);
     }
 
     public ClientMessage formMessage(String message, String user, String topicName) { // send this to socket
