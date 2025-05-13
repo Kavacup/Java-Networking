@@ -1,8 +1,6 @@
 package ru.nstu.clientsrv.lab4;
 
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
@@ -10,44 +8,43 @@ import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 
 public class Storage {
     private final Set<Topic> topics = new HashSet<>();
-    private final Map<Topic, Set<ClientMessage>> messageStorage = new HashMap<>();
+    private final Set<ClientMessage> messages = new HashSet<>();
+    private static final Storage instance = new Storage();
 
-    public void addMessage(Topic topic, ClientMessage message) {
+    private Storage() {
+    }
+
+    public static Storage getInstance() {
+        return instance;
+    }
+
+    public void addMessage(ClientMessage message) {
         synchronized (this) {
-            Set<ClientMessage> messages = messageStorage.get(topic);
             messages.add(message);
         }
     }
 
-    public Set<ClientMessage> getMessages(Topic topic) {
+    public Set<ClientMessage> getMessages() {
         synchronized (this) {
-            return messageStorage.get(topic);
+            return messages;
         }
     }
 
     public void clearMessages() {
         synchronized (this) {
-            messageStorage.clear();
-        }
-    }
-
-    public void clearMessages(Topic topic) {
-        synchronized (this) {
-            messageStorage.remove(topic);
+            messages.clear();
         }
     }
 
     public void addTopic(Topic topic) {
         synchronized (this) {
             topics.add(topic);
-            messageStorage.put(topic, new HashSet<>());
         }
     }
 
     public void removeTopic(Topic topic) {
         synchronized (this) {
             topics.remove(topic);
-            messageStorage.remove(topic);
         }
     }
 
@@ -59,15 +56,12 @@ public class Storage {
         synchronized (this) {
             this.topics.clear();
             this.topics.addAll(topics);
-            messageStorage.keySet().removeIf(topic -> !topics.contains(topic));
         }
     }
 
-    public void addMessages(Map<Topic, Set<ClientMessage>> messages) {
+    public void addMessages(Set<ClientMessage> messages) {
         synchronized (this) {
-            for (var topic : messageStorage.keySet()) {
-                messageStorage.get(topic).addAll(messages.get(topic));
-            }
+            this.messages.addAll(messages);
         }
     }
 }

@@ -36,7 +36,7 @@ public class ClientApp extends JFrame {
         clientGUIRightPanel = new ClientGUIRightPanel(this);
         mainPanel.add(clientGUIRightPanel);
         add(mainPanel);
-        setPreferredSize(new Dimension(800, 600));
+        setPreferredSize(new Dimension(1000, 600));
         pack();
 
         this.setVisible(true);
@@ -44,6 +44,10 @@ public class ClientApp extends JFrame {
 
     public void showMessages(Collection<ClientMessage> messages) {
         clientGUIRightPanel.getInboxScrollPanel().showMessages(messages);
+    }
+
+    public Set<Topic> getShowingTopics() {
+        return clientGUILeftPanel.getTopicsScrollPanel().getShowingTopics();
     }
 
     public void showTopics(Collection<Topic> topics) {

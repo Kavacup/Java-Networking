@@ -13,7 +13,7 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import ru.nstu.clientsrv.lab4.GUI.ClientApp;
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
-import ru.nstu.clientsrv.lab4.messages.entities.MessageMap;
+import ru.nstu.clientsrv.lab4.messages.entities.MessageSet;
 import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import ru.nstu.clientsrv.lab4.messages.entities.TopicSet;
@@ -36,7 +36,7 @@ public class ClientSideHandler implements Runnable {
         assert parent != null;
         this.parent = parent;
         shouldRun = true;
-        storage = new Storage();
+        storage = Storage.getInstance();
     }
 
     public void bindWithParent() {
@@ -161,14 +161,15 @@ public class ClientSideHandler implements Runnable {
         ObjectWrapper responseObj = response.body();
         if (responseObj == null)
             return;
-        MessageMap messageMap;
+        MessageSet messageSet;
         try {
-            messageMap = (MessageMap) responseObj.get();
+            messageSet = (MessageSet) responseObj.get();
         } catch (Exception e) {
             return;
         }
-        var messages = messageMap.getMessages();
+        var messages = messageSet.getMessages();
         storage.addMessages(messages);
+        parent.showMessages(storage.getMessages());
     }
 
     public void sendMessage(ClientMessage clientMessage) {

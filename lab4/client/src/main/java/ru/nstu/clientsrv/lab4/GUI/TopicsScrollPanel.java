@@ -44,6 +44,16 @@ public class TopicsScrollPanel extends JPanel {
         return selectedTopics;
     }
 
+    public Set<Topic> getShowingTopics() {
+        Set<Topic> showingTopics = new HashSet<>();
+        for (TopicCheckBox topicButton : topicButtons) {
+            if (!topicButton.getJCheckBox().isEnabled())
+                continue;
+            showingTopics.add(new Topic(topicButton.getTopic()));
+        }
+        return showingTopics;
+    }
+
     protected void selectTopic(String topicName) {
         for (TopicCheckBox topicRadioButton : topicButtons) {
             if (topicRadioButton.getTopic().equals(topicName))

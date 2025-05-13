@@ -7,15 +7,16 @@ import java.awt.Insets;
 import java.awt.event.ItemEvent;
 
 import javax.swing.JCheckBox;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JToggleButton;
 import javax.swing.border.EmptyBorder;
 
 import ru.nstu.clientsrv.lab4.ClientSideHandler;
+import ru.nstu.clientsrv.lab4.Storage;
 
 public class TopicCheckBox extends JPanel {
     private final JCheckBox jCheckBox;
-    private final JLabel topicLabel;
+    private final JToggleButton topicButton;
 
     public TopicCheckBox(String topic, TopicsScrollPanel parent) {
         setLayout(new GridBagLayout());
@@ -28,8 +29,13 @@ public class TopicCheckBox extends JPanel {
 
         gridBagConstraints.gridx = 0;
         gridBagConstraints.weightx = 1.0;
-        topicLabel = new JLabel(topic);
-        add(topicLabel, gridBagConstraints);
+        topicButton = new JToggleButton(topic);
+        add(topicButton, gridBagConstraints);
+        topicButton.addActionListener((actionEvent) -> {
+            ClientApp parentApp = parent.getParentPanel().getParentFrame();
+            Storage storage = Storage.getInstance();
+            parentApp.showMessages(storage.getMessages());
+        });
 
         gridBagConstraints.gridx = 1;
         gridBagConstraints.weightx = 0;
@@ -54,6 +60,6 @@ public class TopicCheckBox extends JPanel {
     }
 
     public String getTopic() {
-        return topicLabel.getText();
+        return topicButton.getText();
     }
 }

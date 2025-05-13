@@ -28,7 +28,7 @@ public interface IClientRestAPI {
     Call<Object> newTopic(@Header("SessionToken") String token, @Query("topic") String topic);
 
     @POST("/messages/get/")
-    Call<ObjectWrapper> getMessages(@Header("SessionToken") String token); // map Topic -> Collection<ClientMessage>
+    Call<ObjectWrapper> getMessages(@Header("SessionToken") String token); // Collection<ClientMessage>
 
     @POST("/messages/send/")
     Call<Object> newMessage(@Header("SessionToken") String token, @Body ObjectWrapper msg);

@@ -17,7 +17,7 @@ public class ClientGUIRightPanel extends JPanel {
 
         JLabel label = new JLabel("Inbox", JLabel.CENTER);
         add(label, BorderLayout.NORTH);
-        inboxScrollPanel = new InboxScrollPanel();
+        inboxScrollPanel = new InboxScrollPanel(this);
         add(inboxScrollPanel, BorderLayout.CENTER);
         messageSenderField = new MessageSenderField(this);
         add(messageSenderField, BorderLayout.SOUTH);
