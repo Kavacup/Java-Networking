@@ -5,32 +5,35 @@ import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.POST;
-import retrofit2.http.Query;
-import ru.nstu.clientsrv.lab4.messages.entities.ObjectWrapper;
+import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
+import ru.nstu.clientsrv.lab4.messages.entities.Topic;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public interface IClientRestAPI {
-    @POST("/connect/")
-    Call<ObjectWrapper> connect(@Header("SessionToken") String token); // previous token if provided
+    @POST("/login")
+    Call<String> connect(@Header("SessionToken") String token); // previous token if provided
 
-    @POST("/disconnect/")
+    @POST("/logout")
     Call<Object> disconnect(@Header("SessionToken") String token); // current token if got
 
-    @GET("/topics/sub/")
-    Call<Object> subscribe(@Header("SessionToken") String token, @Query("topic") String topic);
+    @GET("/topics")
+    Call<Set<Topic>> getTopics(@Header("SessionToken") String token);
 
-    @GET("/topics/unsub/")
-    Call<Object> unsubscribe(@Header("SessionToken") String token, @Query("topic") String topic);
+    @POST("/topics/add")
+    Call<Object> newTopic(@Header("SessionToken") String token, @Body Topic topic);
 
-    @GET("/topics/get/")
-    Call<ObjectWrapper> getTopics(@Header("SessionToken") String token);
+    @POST("/topics/subscribe")
+    Call<Object> subscribe(@Header("SessionToken") String token, @Body Topic topic);
 
-    @GET("/topics/add/")
-    Call<Object> newTopic(@Header("SessionToken") String token, @Query("topic") String topic);
+    @POST("/topics/unsubscribe")
+    Call<Object> unsubscribe(@Header("SessionToken") String token, @Body Topic topic);
 
-    @POST("/messages/get/")
-    Call<ObjectWrapper> getMessages(@Header("SessionToken") String token); // Collection<ClientMessage>
+    @GET("/messages")
+    Call<Map<String, List<ClientMessage>>> getMessages(@Header("SessionToken") String token); // map key is Topic, but JSON doesn't support non-string keys
 
-    @POST("/messages/send/")
-    Call<Object> newMessage(@Header("SessionToken") String token, @Body ObjectWrapper msg);
-
+    @POST("/messages/add")
+    Call<Object> newMessage(@Header("SessionToken") String token, @Body ClientMessage msg);
 }

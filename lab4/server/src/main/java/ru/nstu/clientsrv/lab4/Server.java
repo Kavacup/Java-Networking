@@ -1,24 +1,25 @@
 package ru.nstu.clientsrv.lab4;
 
+import com.google.gson.Gson;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import spark.Spark;
 
 public abstract class Server {
-    private static Storage storage;
-    private static StorageService storageService;
+    private static final Logger log = LogManager.getLogger(Server.class);
+    private static final Storage storage;
+    private static final StorageService storageService;
 
-    public static void main(String[] args) {
+    static {
         storage = new Storage();
         storageService = new StorageService(storage);
-        fillTopics();
-        ServerSideHandler.setStorageService(storageService);
+    }
 
-        Spark.post("/connect/", ServerSideHandler::connect);
-        Spark.get("/topics/get/", ServerSideHandler::getTopics);
-        Spark.get("/topics/add/", ServerSideHandler::newTopic);
-        // Spark.post("/messages/get/", ServerSideHandler::getMessagesOfTopic);
-        Spark.post("/messages/add/", ServerSideHandler::newMessage);
-        Spark.post("/disconnect/", ServerSideHandler::removeClient);
+    public static void main(String[] args) {
+        fillTopics();
+        Spark.initExceptionHandler(log::error);
+        registerAPI(new ServerSideHandler(storageService));
     }
 
     private static void fillTopics() {
@@ -31,5 +32,17 @@ public abstract class Server {
         storageService.addTopic(new Topic("ru.nstu"));
         storageService.addTopic(new Topic("ru.nstu.romanov"));
         storageService.addTopic(new Topic("ru.nstu.romanenko"));
+    }
+
+    private static void registerAPI(ServerSideHandler handler) {
+        var gson = new Gson();
+        Spark.post("/login", handler::login, gson::toJson);
+        Spark.post("/logout", handler::logout, gson::toJson);
+        Spark.get("/topics", handler::getTopics, gson::toJson);
+        Spark.post("/topics/add", handler::createTopic, gson::toJson);
+        Spark.post("/topics/subscribe", handler::subTopic, gson::toJson);
+        Spark.post("/topics/unsubscribe", handler::unsubTopic, gson::toJson);
+        Spark.get("/messages", handler::getMessages, gson::toJson);
+        Spark.post("/messages/add", handler::postMessage, gson::toJson);
     }
 }
