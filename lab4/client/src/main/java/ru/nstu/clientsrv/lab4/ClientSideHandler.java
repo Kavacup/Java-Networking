@@ -160,14 +160,20 @@ public class ClientSideHandler implements Runnable {
         if (newMessages == null)
             return;
 
-        // TODO: с сервера приходит мапа топиков на сообщения в топике, но тут это не используется
+        // TODO: с сервера приходит мапа топиков на сообщения в топике, но тут это не
+        // используется
         Set<ClientMessage> messageSet = new HashSet<>();
         newMessages.forEach((k, v) -> {
             messageSet.addAll(v);
         });
+        for (ClientMessage message : messageSet) {
+            log.debug("new message: {}", message);
+        }
 
         storage.addMessages(messageSet);
-        parent.showMessages(storage.getMessages());
+        ArrayList<ClientMessage> messages = new ArrayList<>(storage.getMessages());
+        Collections.sort(messages);
+        parent.showMessages(messages);
     }
 
     public void sendMessage(ClientMessage clientMessage) {

@@ -41,7 +41,7 @@ public class MessageSenderField extends JPanel {
             String message = getMessage();
             clearMessage();
             ClientApp clientApp = parent.getParentApp();
-            String user = clientApp.getName();
+            String user = clientApp.getUsername();
             String topic = topicSelector.getSelectedItem().toString();
             ClientMessage clientMessage = clientApp.formMessage(message, user, topic);
             ClientSideHandler clientSideHandler = clientApp.getClientSideHandler();

@@ -23,7 +23,7 @@ public abstract class Server {
     }
 
     private static void fillTopics() {
-        storageService.addTopic(new Topic("General"));
+        // storageService.addTopic(new Topic("General"));
         storageService.addTopic(new Topic("ru"));
         storageService.addTopic(new Topic("ru.nsmu"));
         storageService.addTopic(new Topic("ru.nsmu.vorobyova"));

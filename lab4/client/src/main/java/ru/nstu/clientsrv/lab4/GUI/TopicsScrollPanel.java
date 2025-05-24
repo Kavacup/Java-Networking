@@ -47,9 +47,19 @@ public class TopicsScrollPanel extends JPanel {
     public Set<Topic> getShowingTopics() {
         Set<Topic> showingTopics = new HashSet<>();
         for (TopicCheckBox topicButton : topicButtons) {
-            if (!topicButton.getJCheckBox().isEnabled())
-                continue;
-            showingTopics.add(new Topic(topicButton.getTopic()));
+            Topic topic = new Topic(topicButton.getTopic());
+            if (!topicButton.getTopicButton().isSelected()) {
+                for (TopicCheckBox topicButton1 : topicButtons) {
+                    if (topicButton == topicButton1 || !topicButton1.getTopicButton().isSelected())
+                        continue;
+                    Topic topic1 = new Topic(topicButton1.getTopic());
+                    if (topic1.isParentOf(topic)) {
+                        showingTopics.add(topic);
+                    }
+                }
+            } else {
+                showingTopics.add(topic);
+            }
         }
         return showingTopics;
     }
@@ -75,43 +85,43 @@ public class TopicsScrollPanel extends JPanel {
     }
 
     public void disableLowerCheckBoxes(String topicName) {
-        if (topicName.equals("General")) {
-            for (var topicButton : topicButtons) {
-                if (topicButton.getTopic().equals("General"))
-                    continue;
+        // if (topicName.equals("General")) {
+        // for (var topicButton : topicButtons) {
+        // if (topicButton.getTopic().equals("General"))
+        // continue;
+        // topicButton.getJCheckBox().setEnabled(false);
+        // topicButton.getJCheckBox().setSelected(false);
+        // }
+        // } else {
+        Topic targetTopic = new Topic(topicName);
+        for (var topicButton : topicButtons) {
+            String name = topicButton.getTopic();
+            Topic topic = new Topic(name);
+            if (targetTopic.isParentOf(topic)) {
                 topicButton.getJCheckBox().setEnabled(false);
                 topicButton.getJCheckBox().setSelected(false);
             }
-        } else {
-            Topic targetTopic = new Topic(topicName);
-            for (var topicButton : topicButtons) {
-                String name = topicButton.getTopic();
-                Topic topic = new Topic(name);
-                if (targetTopic.isParentOf(topic)) {
-                    topicButton.getJCheckBox().setEnabled(false);
-                    topicButton.getJCheckBox().setSelected(false);
-                }
-            }
         }
+        // }
     }
 
     public void enableLowerCheckBoxes(String topicName) {
-        if (topicName.equals("General")) {
-            for (var topicButton : topicButtons) {
-                if (topicButton.getTopic().equals("General"))
-                    continue;
+        // if (topicName.equals("General")) {
+        // for (var topicButton : topicButtons) {
+        // if (topicButton.getTopic().equals("General"))
+        // continue;
+        // topicButton.getJCheckBox().setEnabled(true);
+        // }
+        // } else {
+        Topic targetTopic = new Topic(topicName);
+        for (var topicButton : topicButtons) {
+            String name = topicButton.getTopic();
+            Topic topic = new Topic(name);
+            if (targetTopic.isParentOf(topic)) {
                 topicButton.getJCheckBox().setEnabled(true);
             }
-        } else {
-            Topic targetTopic = new Topic(topicName);
-            for (var topicButton : topicButtons) {
-                String name = topicButton.getTopic();
-                Topic topic = new Topic(name);
-                if (targetTopic.isParentOf(topic)) {
-                    topicButton.getJCheckBox().setEnabled(true);
-                }
-            }
         }
+        // }
     }
 
     public void showTopics(Collection<Topic> topics) {

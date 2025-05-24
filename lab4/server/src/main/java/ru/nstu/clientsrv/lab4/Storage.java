@@ -13,7 +13,8 @@ public class Storage {
     private final Map<String, Set<Topic>> tokenToTopics; // All topics of given client
     private final Map<Topic, Set<String>> topicToTokens; // All clients of given topic
     private final Map<String, Long> tokenToLastTopicPoll; // Last topic poll time of given client
-    private final Map<String, Map<Topic, List<ClientMessage>>> unreadMessages; // Unread messages by topics of given client
+    private final Map<String, Map<Topic, List<ClientMessage>>> unreadMessages; // Unread messages by topics of given
+                                                                               // client
 
     private long lastTopicsUpdate; // Time of the last topic add/remove
 
@@ -96,7 +97,7 @@ public class Storage {
     }
 
     public synchronized void newMessage(ClientMessage msg) {
-        var topicsToNotify = findAllSubtopics(msg.getTopic());
+        var topicsToNotify = findAllUptopics(msg.getTopic());
         var clientsToNotify = findAllClientsOfTopics(topicsToNotify);
 
         for (var client : clientsToNotify) {
@@ -118,9 +119,14 @@ public class Storage {
     }
 
     private Set<Topic> findAllSubtopics(Topic topic) {
-        var level = topic.getLevel();
         return topics.stream()
-                .filter((t) -> (t.getLevel() >= level) && (t.getLevelN(level).equals(topic.getLevelN(level))))
+                .filter((t) -> t.isChildOf(topic) || t.equals(topic))
+                .collect(Collectors.toSet());
+    }
+
+    private Set<Topic> findAllUptopics(Topic topic) {
+        return topics.stream()
+                .filter((t) -> t.isParentOf(topic) || t.equals(topic))
                 .collect(Collectors.toSet());
     }
 

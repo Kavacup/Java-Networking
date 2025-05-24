@@ -59,6 +59,10 @@ public class TopicCheckBox extends JPanel {
         return jCheckBox;
     }
 
+    public JToggleButton getTopicButton() {
+        return topicButton;
+    }
+
     public String getTopic() {
         return topicButton.getText();
     }

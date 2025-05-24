@@ -45,7 +45,8 @@ public class InboxScrollPanel extends JPanel {
         inboxPanel.removeAll();
         Set<Topic> topics = parent.getParentApp().getShowingTopics();
         for (ClientMessage message : messages) {
-            if (!topics.contains(message.getTopic()))
+            Topic msgTopic = message.getTopic();
+            if (!topics.contains(msgTopic))
                 continue;
             TopicMessage topicMessage = new TopicMessage(message);
             inboxPanel.add(topicMessage);

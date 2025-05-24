@@ -81,8 +81,8 @@ public class ClientApp extends JFrame {
 
     public Set<Topic> getSelectedTopics() {
         Set<Topic> topics = getClientGUILeftPanel().getTopicsScrollPanel().getSelectedTopics();
-        if (topics.isEmpty())
-            topics.add(new Topic("General"));
+        // if (topics.isEmpty())
+        // topics.add(new Topic("General"));
         return topics;
     }
 
