@@ -1,23 +1,16 @@
 package ru.nstu.clientsrv.lab4;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
 import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import ru.nstu.clientsrv.lab4.GUI.ClientApp;
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
+
+import java.io.IOException;
+import java.util.*;
 
 public class ClientSideHandler implements Runnable {
     private static final Logger log = LogManager.getLogger(ClientSideHandler.class);
@@ -129,7 +122,7 @@ public class ClientSideHandler implements Runnable {
     }
 
     private void pollTopics() throws IOException {
-        log.debug("polling topics");
+        log.trace("polling topics");
         String token = uuid.toString();
         Response<Set<Topic>> response = clientRestAPIservice.getTopics(token).execute();
 
@@ -159,15 +152,16 @@ public class ClientSideHandler implements Runnable {
     }
 
     private void pollMessages() throws IOException {
-        log.debug("polling messages");
+        log.trace("polling messages");
         String token = uuid.toString();
         Response<Map<String, List<ClientMessage>>> response = clientRestAPIservice.getMessages(token).execute();
         var newMessages = response.body();
-        if (newMessages == null)
+        if (newMessages == null) {
+            log.debug("no new messages");
             return;
+        }
 
-        // TODO: с сервера приходит мапа топиков на сообщения в топике, но тут это не
-        // используется
+        // сервер шлет мапу топиков на сообщения в топике, но тут это не используется
         Set<ClientMessage> messageSet = new HashSet<>();
         newMessages.forEach((k, v) -> {
             messageSet.addAll(v);

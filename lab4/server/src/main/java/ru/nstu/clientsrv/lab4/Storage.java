@@ -1,15 +1,10 @@
 package ru.nstu.clientsrv.lab4;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class Storage {
     private final Set<Topic> topics; // Existing topics
@@ -119,7 +114,15 @@ public class Storage {
         if (!tokens.contains(token)) {
             return null;
         }
-        return Map.copyOf(unreadMessages.get(token));
+
+        // not using Map.copyOf() because it doesn't copy lists
+        Map<Topic, List<ClientMessage>> result = new HashMap<>();
+        for (var topic : tokenToTopics.get(token)) {
+            var messages = unreadMessages.get(token).get(topic);
+            result.put(topic, List.copyOf(messages));
+            messages.clear();
+        }
+        return result;
     }
 
     private Set<Topic> findAllSubtopics(Topic topic) {

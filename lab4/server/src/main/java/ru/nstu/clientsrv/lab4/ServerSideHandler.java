@@ -47,7 +47,7 @@ public class ServerSideHandler {
     }
 
     public Object getTopics(Request request, Response response) {
-        log.debug("new get topics request from {}:{}", request.raw().getRemoteAddr(), request.raw().getRemotePort());
+        log.trace("new get topics request from {}:{}", request.raw().getRemoteAddr(), request.raw().getRemotePort());
         if (!checkAuth(request, response)) {
             return new Object();
         }
@@ -112,7 +112,7 @@ public class ServerSideHandler {
     }
 
     public Object getMessages(Request request, Response response) {
-        log.debug("new get messages request from {}:{}", request.raw().getRemoteAddr(), request.raw().getRemotePort());
+        log.trace("new get messages request from {}:{}", request.raw().getRemoteAddr(), request.raw().getRemotePort());
         if (!checkAuth(request, response)) {
             return new Object();
         }
