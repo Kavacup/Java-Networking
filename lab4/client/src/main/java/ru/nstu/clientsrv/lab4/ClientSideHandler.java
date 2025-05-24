@@ -1,17 +1,23 @@
 package ru.nstu.clientsrv.lab4;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 import ru.nstu.clientsrv.lab4.GUI.ClientApp;
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
-
-import java.io.IOException;
-import java.util.*;
-import java.util.stream.Collectors;
 
 public class ClientSideHandler implements Runnable {
     private static final Logger log = LogManager.getLogger(ClientSideHandler.class);

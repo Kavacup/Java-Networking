@@ -1,8 +1,10 @@
 package ru.nstu.clientsrv.lab4;
 
-import com.google.gson.Gson;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import com.google.gson.Gson;
+
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import spark.Spark;
 

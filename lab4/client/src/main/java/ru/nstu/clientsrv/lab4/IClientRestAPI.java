@@ -1,5 +1,9 @@
 package ru.nstu.clientsrv.lab4;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
@@ -7,10 +11,6 @@ import retrofit2.http.Header;
 import retrofit2.http.POST;
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 public interface IClientRestAPI {
     @POST("/login")
@@ -32,7 +32,9 @@ public interface IClientRestAPI {
     Call<Object> unsubscribe(@Header("SessionToken") String token, @Body Topic topic);
 
     @GET("/messages")
-    Call<Map<String, List<ClientMessage>>> getMessages(@Header("SessionToken") String token); // map key is Topic, but JSON doesn't support non-string keys
+    Call<Map<String, List<ClientMessage>>> getMessages(@Header("SessionToken") String token); // map key is Topic, but
+                                                                                              // JSON doesn't support
+                                                                                              // non-string keys
 
     @POST("/messages/add")
     Call<Object> newMessage(@Header("SessionToken") String token, @Body ClientMessage msg);

@@ -1,15 +1,18 @@
 package ru.nstu.clientsrv.lab4;
 
-import com.google.gson.Gson;
+import java.util.UUID;
+
+import javax.servlet.http.HttpServletResponse;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import com.google.gson.Gson;
+
 import ru.nstu.clientsrv.lab4.messages.entities.ClientMessage;
 import ru.nstu.clientsrv.lab4.messages.entities.Topic;
 import spark.Request;
 import spark.Response;
-
-import javax.servlet.http.HttpServletResponse;
-import java.util.UUID;
 
 public class ServerSideHandler {
     private static final Logger log = LogManager.getLogger(ServerSideHandler.class);
@@ -21,7 +24,7 @@ public class ServerSideHandler {
 
     public Object login(Request request, Response response) {
         log.debug("new login request from {}:{}", request.raw().getRemoteAddr(), request.raw().getRemotePort());
-        
+
         String token = request.headers("SessionToken");
         if (token == null) {
             token = UUID.randomUUID().toString();
@@ -71,7 +74,8 @@ public class ServerSideHandler {
     }
 
     public Object subTopic(Request request, Response response) {
-        log.debug("new subscribe to topic request from {}:{}", request.raw().getRemoteAddr(), request.raw().getRemotePort());
+        log.debug("new subscribe to topic request from {}:{}", request.raw().getRemoteAddr(),
+                request.raw().getRemotePort());
         if (!checkAuth(request, response)) {
             return new Object();
         }
@@ -89,7 +93,8 @@ public class ServerSideHandler {
     }
 
     public Object unsubTopic(Request request, Response response) {
-        log.debug("new unsubscribe topic request from {}:{}", request.raw().getRemoteAddr(), request.raw().getRemotePort());
+        log.debug("new unsubscribe topic request from {}:{}", request.raw().getRemoteAddr(),
+                request.raw().getRemotePort());
         if (!checkAuth(request, response)) {
             return new Object();
         }
