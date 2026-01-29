@@ -41,10 +41,7 @@
 
 ## Гайд по импорту (IntelliJ IDEA)
 
-1. Склонировать в любую папку
-```shell
-git clone git@github.com:ArMetka/NSTU-ClientServer-6sem.git
-```
+1. Склонировать репо
 
 2. Открыть в ItelliJ IDEA как проект
 
